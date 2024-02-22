@@ -39,14 +39,15 @@ S1 Attributen:
     - shopId (PK)
     - name
     - street
-    - street number
+    - houseNo
     - city
     - country
 - B: Product
     - productId (PK)
-    - productieprijs
-    - naam
-    - beschrijving
+    - productionPrice
+    - name
+    - Unit /*weight/volume/etc.*/
+    - description
     - manufacturer
 - C: Promo
     - promoId (PK)
@@ -58,62 +59,72 @@ S1 Attributen:
     - shopId (FK)
     - productId (FK)
     - promoId (FK)
-    - prijs
+    - amount
+    - price
     - period
 
 
 S2: Onderwerp: (2 niveaus diep)
 -----------------------------
-- W: PaymentMethod
-- X: DelhaizeShop (S1 Tabel A)
-- Y: CustomerCard
-- Z: Transaction
+- W: Discount
+- X: Customer
+- Y: Transaction
+- Z: Item
 
 S2 Relatietypes:
 -------------
-- DelhaizeShop
-    - has regular customers with
-    - CustomerCard
-- CustomerCard
-    - stores
+- Customer
+    - has
     - Transaction
 - Transaction
-    - is payed by
-    - PaymentMethod
-- Transaction
-    - is for purchase of
+    - consists of
+    - Item
+- Item
+  - has
+  - discount
+- Item
+    - has
     - Offer
 
 S2 Attributen:
 --------------
-- W: PaymentMethod
-    - paymentMethodId (PK)
-    - name
-    - description
-- X: DelhaizeShop
-    - shopId (PK)
-    - name
-- Y: CustomerCard
-    - cardId (PK)
-    - shopId (FK)
-    - name
-    - adres
-    - email
-- Z: Transaction
+- W: discount
+    - discountId (PK)
+    - percentage (nullable)
+    - amount (nullable) /*only one can have a value (the other is null)*/
+- X: Customer
+  - customerId (PK)
+  - name
+  - address
+  - email
+  - registrationDate
+- Y: Transaction
     - transactionId (PK)
-    - cardId (FK)
-    - paymentMethodId (FK)
-    - shopId (FK1)
-    - productId (FK1)
-    - promoId (FK1)
-    - date
-    - transactionAmount
+    - customerId (FK)
+    - transactionDate
+- Z: Item
+  - itemId (PK)
+  - transactionId (FK)
+  - discountId (FK)
+  - promoId (FK)
+  - productId (FK)
+  - amount
+  - unitPrice
 
 Samen: Extra Entiteittypes:
 --------------
+S2: table that links to Y table:
+- PaymentStatus /*credit, debit, pending*/
 
 Relatietypes:
 -------------
+- Transaction
+  - has
+  - PaymentStatus
 
 SAMEN Attributen:
 --------------
+- PaymentStatus
+  - statusId (PK)
+  - description
+  - isCompleted
