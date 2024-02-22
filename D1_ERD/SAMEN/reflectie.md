@@ -113,6 +113,8 @@ S2 Attributen:
 
 Samen: Extra Entiteittypes:
 --------------
+S1: table that links to B table:
+- MeasurementUnit /*g, mg, kg, lb, l, ml, gal, oz*/
 S2: table that links to Y table:
 - PaymentStatus /*credit, debit, pending*/
 
@@ -121,6 +123,9 @@ Relatietypes:
 - Transaction
   - has
   - PaymentStatus
+- Product
+  - is measured by
+  - MeasurementUnit
 
 SAMEN Attributen:
 --------------
@@ -128,3 +133,7 @@ SAMEN Attributen:
   - statusId (PK)
   - description
   - isCompleted
+- MeasurementUnit
+  - measurementUnitId (PK)
+  - name
+  - abbreviation
