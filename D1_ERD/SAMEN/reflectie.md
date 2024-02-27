@@ -113,8 +113,13 @@ S2 Attributen:
 
 Samen: Extra Entiteittypes:
 --------------
-S1: table that links to B table:
+S1: 
+table that links to B table:
 - MeasurementUnit /*g, mg, kg, lb, l, ml, gal, oz*/
+
+table that links to D table:
+- Period
+
 S2: table that links to Y table:
 - PaymentStatus /*credit, debit, pending*/
 
@@ -126,6 +131,9 @@ Relatietypes:
 - Product
   - is measured by
   - MeasurementUnit
+- Offer
+  - is available in
+  - Period
 
 SAMEN Attributen:
 --------------
@@ -137,3 +145,6 @@ SAMEN Attributen:
   - measurementUnitId (PK)
   - name
   - abbreviation
+- Period
+  - startDate
+  - endDate
