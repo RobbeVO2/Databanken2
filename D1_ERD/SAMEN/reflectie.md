@@ -74,22 +74,23 @@ S2: Onderwerp: (2 niveaus diep)
 S2 Relatietypes:
 -------------
 - Customer
-    - has
+    - has transactions
     - Transaction
 - Transaction
     - consists of
     - Item
 - Item
-  - has
-  - discount
+  - has discount
+  - Discount
 - Item
-    - has
-    - Offer
+    - has product
+    - Product
 
 S2 Attributen:
 --------------
 - W: discount
     - discountId (PK)
+    - name
     - percentage (nullable)
     - amount (nullable) /*only one can have a value (the other is null)*/
 - X: Customer
@@ -97,19 +98,23 @@ S2 Attributen:
   - name
   - address
   - email
+  - tel
+  - city
+  - street
+  - streetno
+  - zipcode
   - registrationDate
 - Y: Transaction
     - transactionId (PK)
     - customerId (FK)
+    - statusCode
     - transactionDate
 - Z: Item
-  - itemId (PK)
-  - transactionId (FK)
+  - productId (PFK)
+  - transactionId (PFK)
   - discountId (FK)
   - promoId (FK)
-  - productId (FK)
   - amount
-  - unitPrice
 
 Samen: Extra Entiteittypes:
 --------------
@@ -120,13 +125,29 @@ table that links to B table:
 table that links to D table:
 - Period
 
-S2: table that links to Y table:
+S2: 
+Linked to Transaction:
 - PaymentStatus /*credit, debit, pending*/
+
+Linked to Item:
+
+- Promo
+  - promoId (PK)
+  - startDate
+  - endDate
+  - description
+
+- Discount
+  - discountId (PK)
+  - name
+  - percentage
+  - amount
+
 
 Relatietypes:
 -------------
 - Transaction
-  - has
+  - has status
   - PaymentStatus
 - Product
   - is measured by
@@ -134,6 +155,9 @@ Relatietypes:
 - Offer
   - is available in
   - Period
+- Item
+  - is bought using promo
+  - Promo
 
 SAMEN Attributen:
 --------------
