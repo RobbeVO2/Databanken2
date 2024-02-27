@@ -166,9 +166,8 @@ SAMEN Attributen:
   - description
   - isCompleted
 - MeasurementUnit
-  - measurementUnitId (PK)
+  - abbreviation (PK)
   - name
-  - abbreviation
 - Period
   - startDate
   - endDate
