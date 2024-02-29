@@ -49,6 +49,7 @@ S1 Attributen:
     - Unit /*weight/volume/etc.*/
     - description
     - manufacturer
+    - nutri-score
 - C: Promo
     - promoId (PK)
     - percentage
