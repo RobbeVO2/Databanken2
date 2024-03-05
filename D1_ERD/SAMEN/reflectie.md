@@ -53,6 +53,8 @@ S1 Attributen:
 - C: Promo
     - promoId (PK)
     - percentage
+    - isRepeatable
+    - startingQuantity
     - condition
     - description
 - D: Offer
