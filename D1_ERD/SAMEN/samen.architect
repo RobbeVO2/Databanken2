@@ -293,7 +293,7 @@
     <column id="COL83" populated="true" UUID="9e393e33-7ac3-4d8f-9116-a2e85b0b0e11" autoIncrement="false" autoIncrementSequenceName="Locations_city_seq" defaultValue="" name="city" nullable="0" physicalName="city" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
      <remarks></remarks>
     </column>
-    <column id="COL84" populated="true" UUID="26467b97-437a-46be-91e5-0c7d7b4446d2" autoIncrement="false" autoIncrementSequenceName="Locations_postalCode_seq" defaultValue="" name="postalCode" nullable="0" physicalName="postalCode" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+    <column id="COL84" populated="true" UUID="26467b97-437a-46be-91e5-0c7d7b4446d2" autoIncrement="false" autoIncrementSequenceName="Locations_postalCode_seq" defaultValue="" name="postalCode" nullable="0" physicalName="postalCode" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
      <remarks></remarks>
     </column>
     <column id="COL85" populated="true" UUID="7adb670e-4b7d-4980-bb2b-8c392190f6bb" autoIncrement="false" autoIncrementSequenceName="Locations_boxNr_seq" defaultValue="" name="boxNr" nullable="0" physicalName="boxNr" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
@@ -349,7 +349,7 @@
  <ddl-generator type="ca.sqlpower.architect.ddl.GenericDDLGenerator" allow-connection="true"> </ddl-generator>
  <liquibase-settings useSeparateChangeSets="false" generateId="false" idStart="1"/>
  <create-kettle-job-settings filePath="" jobName="" schemaName="" kettleJoinType="0" savingToFile="true" />
- <play-pen zoom="1.0" viewportX="297" viewportY="32" relationship-style="rectilinear" names-displayLogicalNames="true" showPrimaryTag="true" showForeignTag="true" showAlternateTag="true" columnVisibility="ALL" relationshipLabelVisibility="true">
+ <play-pen zoom="1.0" viewportX="0" viewportY="32" relationship-style="rectilinear" names-displayLogicalNames="true" showPrimaryTag="true" showForeignTag="true" showAlternateTag="true" columnVisibility="ALL" relationshipLabelVisibility="true">
   <table-pane table-ref="TAB1" x="650" y="240" bgColor="0xbfd6ff" fgColor="0x000000" rounded="false" dashed="false"/>
   <table-pane table-ref="TAB18" x="649" y="561" bgColor="0xbfd6ff" fgColor="0x000000" rounded="false" dashed="false"/>
   <table-pane table-ref="TAB26" x="637" y="691" bgColor="0xbfd6ff" fgColor="0x000000" rounded="false" dashed="false"/>
