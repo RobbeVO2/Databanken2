@@ -1,0 +1,6 @@
+User
+do phonenumbers ussualy get saved as Integer or varchar in a database
+ChatGPT
+Phone numbers are typically stored as varchar (variable character) in a database rather than integer. This is because phone numbers can contain not only numeric digits but also special characters such as parentheses, hyphens, and plus signs. Storing them as varchar allows for the inclusion of these non-numeric characters.
+
+If you were to store a phone number as an integer, you might encounter difficulties when dealing with special characters or when working with international phone numbers that include a country code. Using varchar ensures that you can store the entire phone number as a string, preserving any formatting or special characters.
