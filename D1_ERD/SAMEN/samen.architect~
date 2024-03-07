@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<architect-project version="1.0" appversion="1.0.9">
+ <project-name>samen</project-name>
+ <print-settings numCopies="1" zoom="1.0" pageNumbersPrinted="true" orientation="1" paperWidth="612.0" paperHeight="792.0" leftBorder="50.0" rightBorder="50.0" topBorder="50.0" bottomBorder="50.0" />
+ <project-data-sources>
+  <data-source id="DS0">
+   <property key="Logical" value="PlayPen Database" />
+  </data-source>
+ </project-data-sources>
+ <source-databases>
+ </source-databases>
+ <target-database id="ppdb" dbcs-ref="DS0">
+  <table id="TAB1" populated="true" UUID="4046f330-eae9-4a7c-96b6-743e610f79ab" name="Customer" objectType="TABLE" physicalName="Customers" >
+   <remarks></remarks>
+   <folder id="FOLTAB11" populated="true" name="Columns" physicalName="Columns" type="1">
+    <column id="COL2" populated="true" UUID="130cbe8b-8425-44e2-a340-25cb748dcfc0" autoIncrement="false" autoIncrementSequenceName="Customers_Id_seq" defaultValue="" name="customerId" nullable="0" physicalName="customerId" precision="0" primaryKeySeq="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL3" populated="true" UUID="29438dfc-2a91-457d-a222-101a58d1e4f3" autoIncrement="false" autoIncrementSequenceName="Customers_email_seq" defaultValue="" name="email" nullable="1" physicalName="email" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL4" populated="true" UUID="23556e98-c921-4354-9da1-b87c28c54b81" autoIncrement="false" autoIncrementSequenceName="Customers_registrationDate_seq" defaultValue="" name="registrationDate" nullable="0" physicalName="registrationDate" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="91" userDefinedTypeUUID="ee349be3-6af2-46e1-b305-975f5354b009" >
+     <remarks></remarks>
+    </column>
+    <column id="COL5" populated="true" UUID="a07fef84-1c5c-44bb-ac0c-56e6c9e59db1" autoIncrement="false" autoIncrementSequenceName="Customers_name_seq" defaultValue="" name="name" nullable="0" physicalName="name" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL6" populated="true" UUID="df312f06-ea36-429e-b784-5d442588ac0e" autoIncrement="false" autoIncrementSequenceName="Customers_tel_seq" defaultValue="" name="tel" nullable="1" physicalName="tel" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL7" populated="true" UUID="7d0b2604-d8ea-41f5-b003-af46694b4508" autoIncrement="false" autoIncrementSequenceName="Customers_city_seq" defaultValue="" name="city" nullable="1" physicalName="city" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL8" populated="true" UUID="e7e1c773-68c5-4357-8bed-05259be0b54e" autoIncrement="false" autoIncrementSequenceName="Customers_country_seq" defaultValue="" name="country" nullable="1" physicalName="country" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL9" populated="true" UUID="94395345-6528-421c-a28d-aa7cda5baa5f" autoIncrement="false" autoIncrementSequenceName="Customers_street_seq" defaultValue="" name="street" nullable="1" physicalName="street" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL10" populated="true" UUID="9eebcc30-9d48-44cc-9dce-28dae6568252" autoIncrement="false" autoIncrementSequenceName="Customers_streetno_seq" defaultValue="" name="streetno" nullable="1" physicalName="streetno" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL11" populated="true" UUID="4eb4d5e4-3018-40ae-8bf5-5f8bdb49ef5f" autoIncrement="false" autoIncrementSequenceName="Customers_zipcode_seq" defaultValue="" name="zipcode" nullable="1" physicalName="zipcode" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    </folder>
+    <folder id="FOLTAB13" populated="true" name="Exported Keys" physicalName="Exported Keys" type="3">
+    </folder>
+    <folder id="FOLTAB12" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
+    </folder>
+    <folder id="FOLTAB14" populated="true" name="Indices" physicalName="Indices" type="4">
+    <index id="IDX12" populated="true" UUID="4b1f1fd8-ec72-4485-adb7-cebe85b0cc9b" clustered="false" name="customer_pk" physicalName="customer_pk" primaryKeyIndex="true" unique="false" >
+     <index-column id="IDC13" populated="true" UUID="86168402-6b81-4c89-9ccb-0c9917f4e455" ascendingOrDescending="UNSPECIFIED" column-ref="COL2" name="customerId" physicalName="customerId" />
+    </index>
+   </folder>
+  </table>
+  <table id="TAB14" populated="true" UUID="8458a0f4-233a-4aeb-9dda-d3f937363f10" name="Transaction" objectType="TABLE" physicalName="Transactions" >
+   <remarks></remarks>
+   <folder id="FOLTAB141" populated="true" name="Columns" physicalName="Columns" type="1">
+    <column id="COL15" populated="true" UUID="9b475b94-2248-494d-83cd-2745bc7b1513" autoIncrement="false" autoIncrementSequenceName="Transactions_transactionId_seq" defaultValue="" name="transactionId" nullable="0" physicalName="transactionId" precision="0" primaryKeySeq="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL16" populated="true" UUID="1b5078f3-0a04-471d-b92e-6f9f531afbc5" autoIncrement="false" autoIncrementSequenceName="Customers_Id_seq" defaultValue="" name="customerId" nullable="0" physicalName="customerId" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL17" populated="true" UUID="f54f9212-89c0-4d45-8a94-0e3345b7228e" autoIncrement="false" autoIncrementSequenceName="Transactions_transactionDate_seq" defaultValue="" name="transactionDate" nullable="0" physicalName="transactionDate" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="91" userDefinedTypeUUID="ee349be3-6af2-46e1-b305-975f5354b009" >
+     <remarks></remarks>
+    </column>
+    <column id="COL18" populated="true" UUID="adad3467-ba4e-4a8a-a420-38875428fbb6" autoIncrement="false" autoIncrementSequenceName="Transactions_isPaid_seq" defaultValue="" name="isPaid" nullable="0" physicalName="isPaid" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="16" userDefinedTypeUUID="a26374aa-3026-4bb8-b564-eb2e186dfa5d" >
+     <remarks></remarks>
+    </column>
+    <column id="COL19" populated="true" UUID="7f19fb25-3e01-45b1-a90f-51344d6203fb" autoIncrement="false" autoIncrementSequenceName="shops_shopId_seq" defaultValue="" name="shopId" nullable="0" physicalName="shopId" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    </folder>
+    <folder id="FOLTAB143" populated="true" name="Exported Keys" physicalName="Exported Keys" type="3">
+    </folder>
+    <folder id="FOLTAB142" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
+    </folder>
+    <folder id="FOLTAB144" populated="true" name="Indices" physicalName="Indices" type="4">
+    <index id="IDX20" populated="true" UUID="6ae1b4f7-e349-4493-a683-a6fda363efe0" clustered="false" name="transaction_pk" physicalName="transaction_pk" primaryKeyIndex="true" unique="false" >
+     <index-column id="IDC21" populated="true" UUID="b4d7f241-f728-402a-aaae-d97f88859eac" ascendingOrDescending="UNSPECIFIED" column-ref="COL15" name="transactionId" physicalName="transactionId" />
+    </index>
+   </folder>
+  </table>
+  <table id="TAB22" populated="true" UUID="87390cd9-2977-460b-9ad4-069c958d04eb" name="Item" objectType="TABLE" physicalName="Items" >
+   <remarks></remarks>
+   <folder id="FOLTAB221" populated="true" name="Columns" physicalName="Columns" type="1">
+    <column id="COL23" populated="true" UUID="58ce05d8-06fd-4ed9-ba8a-e0adcb475842" autoIncrement="false" autoIncrementSequenceName="Items_transactionId_seq" defaultValue="" name="transactionId" nullable="0" physicalName="transactionId" precision="0" primaryKeySeq="0" referenceCount="2" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL24" populated="true" UUID="fa34c333-1e38-4ff3-b5f7-3a765db76cc4" autoIncrement="false" autoIncrementSequenceName="Items_porductId_seq" defaultValue="" name="productId" nullable="0" physicalName="productId" precision="0" primaryKeySeq="1" referenceCount="2" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL25" populated="true" UUID="282fdb95-5a66-485a-b38a-c2145e01ade0" autoIncrement="false" autoIncrementSequenceName="Items_units_seq" defaultValue="" name="amount" nullable="0" physicalName="amount" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL26" populated="true" UUID="2e26a3d1-4c2d-4a79-9a44-6f2a999bcde5" autoIncrement="false" autoIncrementSequenceName="Items_discountId_seq" defaultValue="" name="discountId" nullable="1" physicalName="discountId" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    </folder>
+    <folder id="FOLTAB223" populated="true" name="Exported Keys" physicalName="Exported Keys" type="3">
+    </folder>
+    <folder id="FOLTAB222" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
+    </folder>
+    <folder id="FOLTAB224" populated="true" name="Indices" physicalName="Indices" type="4">
+    <index id="IDX27" populated="true" UUID="6aa1fe16-0de2-4eb6-9e96-8d61f8128bbf" clustered="false" name="item_pk" physicalName="item_pk" primaryKeyIndex="true" unique="false" >
+     <index-column id="IDC28" populated="true" UUID="558a4fa7-262a-4c5b-b030-989f9da05cca" ascendingOrDescending="UNSPECIFIED" column-ref="COL23" name="transactionId" physicalName="transactionId" />
+     <index-column id="IDC29" populated="true" UUID="f5f865c2-7275-4a6e-acbc-4809b6d66731" ascendingOrDescending="UNSPECIFIED" column-ref="COL24" name="productId" physicalName="productId" />
+    </index>
+   </folder>
+  </table>
+  <table id="TAB30" populated="true" UUID="df6b7c91-6053-4385-9224-36c1b2b15530" name="Discount" objectType="TABLE" physicalName="Discounts" >
+   <remarks></remarks>
+   <folder id="FOLTAB301" populated="true" name="Columns" physicalName="Columns" type="1">
+    <column id="COL31" populated="true" UUID="712c6e66-7890-478a-aca5-f9612167563e" autoIncrement="false" autoIncrementSequenceName="Discounts_discountId_seq" defaultValue="" name="discountId" nullable="0" physicalName="discountId" precision="0" primaryKeySeq="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL32" populated="true" UUID="60d2b310-ebbc-4c9e-b774-52155b503770" autoIncrement="false" autoIncrementSequenceName="Discounts_name_seq" defaultValue="" name="name" nullable="0" physicalName="name" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL33" populated="true" UUID="92f25b0e-f4d9-4f7d-b4ba-1ba3fa1bd4d3" autoIncrement="false" autoIncrementSequenceName="Discounts_percentage_seq" defaultValue="" name="percentage" nullable="1" physicalName="percentage" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="2" userDefinedTypeUUID="115245ce-612c-4d6a-b559-6dd903dd959a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL34" populated="true" UUID="2635d21a-45ae-4524-b881-5476a046e0b2" autoIncrement="false" autoIncrementSequenceName="Discounts_amount_seq" defaultValue="" name="amount" nullable="1" physicalName="amount" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    </folder>
+    <folder id="FOLTAB303" populated="true" name="Exported Keys" physicalName="Exported Keys" type="3">
+    </folder>
+    <folder id="FOLTAB302" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
+    </folder>
+    <folder id="FOLTAB304" populated="true" name="Indices" physicalName="Indices" type="4">
+    <index id="IDX35" populated="true" UUID="f6514dc8-6392-4621-a3ea-e289ab4125a6" clustered="false" name="Discounts_pk" physicalName="Discounts_pk" primaryKeyIndex="true" unique="false" >
+     <index-column id="IDC36" populated="true" UUID="8dcb85a0-c34b-4215-a3e5-f602dbbb8ff9" ascendingOrDescending="UNSPECIFIED" column-ref="COL31" name="discountId" physicalName="discountId" />
+    </index>
+   </folder>
+  </table>
+  <table id="TAB37" populated="true" UUID="31f0f601-3e09-4600-8f02-20ba2d68bbbd" name="Promo" objectType="TABLE" physicalName="Promo" >
+   <remarks></remarks>
+   <folder id="FOLTAB371" populated="true" name="Columns" physicalName="Columns" type="1">
+    <column id="COL38" populated="true" UUID="c95f089c-08f4-435b-88b0-c4260067e85d" autoIncrement="false" autoIncrementSequenceName="Promo_promoId_seq" defaultValue="" name="promoId" nullable="0" physicalName="promoId" precision="0" primaryKeySeq="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL39" populated="true" UUID="ab2a351d-1cc3-4f9b-90e1-6274ab76bb69" autoIncrement="false" autoIncrementSequenceName="Promo_condition_seq" defaultValue="" name="condition" nullable="1" physicalName="condition" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL40" populated="true" UUID="0508274e-d5d9-40f6-bd4d-23b493355e35" autoIncrement="false" autoIncrementSequenceName="Promo_percentage_seq" defaultValue="" name="percentage" nullable="0" physicalName="percentage" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL41" populated="true" UUID="7bbc3bfa-99a4-4bd3-87ea-5a6872d6d81a" autoIncrement="false" autoIncrementSequenceName="Promo_startingQuantity_seq" defaultValue="" name="startingQuantity" nullable="0" physicalName="startingQuantity" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    </folder>
+    <folder id="FOLTAB373" populated="true" name="Exported Keys" physicalName="Exported Keys" type="3">
+    </folder>
+    <folder id="FOLTAB372" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
+    </folder>
+    <folder id="FOLTAB374" populated="true" name="Indices" physicalName="Indices" type="4">
+    <index id="IDX42" populated="true" UUID="9764a13f-bf26-4735-bb0b-07e3954f844c" clustered="false" name="promo_pk" physicalName="promo_pk" primaryKeyIndex="true" unique="false" >
+     <index-column id="IDC43" populated="true" UUID="4463a08d-aa60-45a6-9996-08cf66df3722" ascendingOrDescending="UNSPECIFIED" column-ref="COL38" name="promoId" physicalName="promoId" />
+    </index>
+   </folder>
+  </table>
+  <table id="TAB44" populated="true" UUID="9082b086-1013-45d1-afcb-cbfa9f4fa496" name="DelhaizeShop" objectType="TABLE" physicalName="shops" >
+   <remarks></remarks>
+   <folder id="FOLTAB441" populated="true" name="Columns" physicalName="Columns" type="1">
+    <column id="COL45" populated="true" UUID="ed75eb75-a386-4f75-b3ce-a73cef8e218f" autoIncrement="false" autoIncrementSequenceName="shops_shopId_seq" defaultValue="" name="shopId" nullable="0" physicalName="shopId" precision="0" primaryKeySeq="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL46" populated="true" UUID="1e5f9cbe-0c5f-400b-bb43-73780a0a2100" autoIncrement="false" autoIncrementSequenceName="shops_names_seq" defaultValue="" name="name" nullable="0" physicalName="names" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL47" populated="true" UUID="0bc09530-7eb5-41e7-87b7-19f7cece8026" autoIncrement="false" autoIncrementSequenceName="shops_phoneNumber_seq" defaultValue="" name="phoneNumber" nullable="1" physicalName="phoneNumber" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL48" populated="true" UUID="bb17f5f8-2fbd-46c3-8e36-211f0e693c03" autoIncrement="false" autoIncrementSequenceName="shops_facebook_seq" defaultValue="" name="facebook" nullable="1" physicalName="facebook" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL49" populated="true" UUID="a4046bd0-7d30-4fb7-97e1-85c331162ab3" autoIncrement="false" autoIncrementSequenceName="Locations_locationId_seq" defaultValue="" name="locationId" nullable="0" physicalName="locationId" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    </folder>
+    <folder id="FOLTAB443" populated="true" name="Exported Keys" physicalName="Exported Keys" type="3">
+    </folder>
+    <folder id="FOLTAB442" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
+    </folder>
+    <folder id="FOLTAB444" populated="true" name="Indices" physicalName="Indices" type="4">
+    <index id="IDX50" populated="true" UUID="c39531c5-eef3-4561-a068-8bfa3f267e54" clustered="false" name="shop_pk" physicalName="shop_pk" primaryKeyIndex="true" unique="false" >
+     <index-column id="IDC51" populated="true" UUID="582dd30e-eb3c-4361-a34a-1fafcf79d37f" ascendingOrDescending="UNSPECIFIED" column-ref="COL45" name="shopId" physicalName="shopId" />
+    </index>
+   </folder>
+  </table>
+  <table id="TAB52" populated="true" UUID="f9a4dde3-9b0c-4323-94ce-fa2affb1caf7" name="Product" objectType="TABLE" physicalName="Products" >
+   <remarks></remarks>
+   <folder id="FOLTAB521" populated="true" name="Columns" physicalName="Columns" type="1">
+    <column id="COL53" populated="true" UUID="60f3b4f1-787f-4e18-ba5f-50dc97e895ba" autoIncrement="false" autoIncrementSequenceName="Products_productId_seq" defaultValue="" name="productId" nullable="0" physicalName="productId" precision="0" primaryKeySeq="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL54" populated="true" UUID="01316732-1fc9-410c-b85f-14288f0d47b9" autoIncrement="false" autoIncrementSequenceName="Products_produtName_seq" defaultValue="" name="productName" nullable="0" physicalName="productName" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL55" populated="true" UUID="76590a94-b813-417d-a1ce-6dfe26094691" autoIncrement="false" autoIncrementSequenceName="Products_barCode_seq" defaultValue="" name="barCode" nullable="0" physicalName="barCode" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL56" populated="true" UUID="3cdbdaed-c0f0-4ef1-b157-0e87795f9bf3" autoIncrement="false" autoIncrementSequenceName="Products_productUnit_seq" defaultValue="" name="productUnit" nullable="0" physicalName="productUnit" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL57" populated="true" UUID="2cbf0a8b-37f2-4438-b475-1e2f62162758" autoIncrement="false" autoIncrementSequenceName="Products_productDescription_seq" defaultValue="" name="productDescription" nullable="0" physicalName="productDescription" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL58" populated="true" UUID="86fafda1-c238-40db-b6fa-202258d89247" autoIncrement="false" autoIncrementSequenceName="Products_manufacturer_seq" defaultValue="" name="manufacturer" nullable="0" physicalName="manufacturer" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL59" populated="true" UUID="61f8a3c7-82cd-4b54-8a74-58739cbdebc0" autoIncrement="false" autoIncrementSequenceName="Products_nutriScore_seq" defaultValue="" name="nutriScore" nullable="1" physicalName="nutriScore" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="1" userDefinedTypeUUID="67ddc63f-5541-4dd1-9236-632d9d155e80" >
+     <remarks></remarks>
+    </column>
+    <column id="COL60" populated="true" UUID="265bd22c-9800-468c-9622-6f6eeac82c4f" autoIncrement="false" autoIncrementSequenceName="Products_productQuantity_seq" defaultValue="" name="productQuantity" nullable="0" physicalName="productQuantity" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="2" userDefinedTypeUUID="115245ce-612c-4d6a-b559-6dd903dd959a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL61" populated="true" UUID="58ba5c53-b2e0-47b2-800e-643dbf8ab5ad" autoIncrement="false" autoIncrementSequenceName="Products_productUnit_seq" defaultValue="" name="productUnit" nullable="0" physicalName="productUnit" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    </folder>
+    <folder id="FOLTAB523" populated="true" name="Exported Keys" physicalName="Exported Keys" type="3">
+    </folder>
+    <folder id="FOLTAB522" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
+    </folder>
+    <folder id="FOLTAB524" populated="true" name="Indices" physicalName="Indices" type="4">
+    <index id="IDX62" populated="true" UUID="6ee2c9e6-0f01-432a-b2e5-7a1cec778fcf" clustered="false" name="product_pk" physicalName="product_pk" primaryKeyIndex="true" unique="false" >
+     <index-column id="IDC63" populated="true" UUID="f21529b4-9e26-4fac-b4d6-14b38d2fe022" ascendingOrDescending="UNSPECIFIED" column-ref="COL53" name="productId" physicalName="productId" />
+    </index>
+   </folder>
+  </table>
+  <table id="TAB64" populated="true" UUID="29817da7-65a3-444b-a0e0-d32259f37d98" name="Offer" objectType="TABLE" physicalName="Offers" >
+   <remarks></remarks>
+   <folder id="FOLTAB641" populated="true" name="Columns" physicalName="Columns" type="1">
+    <column id="COL65" populated="true" UUID="b72a3496-2840-4dce-ab85-28afa6a25967" autoIncrement="false" autoIncrementSequenceName="Offers_shopId_seq" defaultValue="" name="shopId" nullable="0" physicalName="shopId" precision="0" primaryKeySeq="0" referenceCount="2" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL66" populated="true" UUID="8b3d7e1a-0d65-4b86-b7c5-14980eddd29d" autoIncrement="false" autoIncrementSequenceName="Offers_productId_seq" defaultValue="" name="productId" nullable="0" physicalName="productId" precision="0" primaryKeySeq="1" referenceCount="2" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL67" populated="true" UUID="18f6c9b6-be67-4df5-b2c4-e5661952e1ba" autoIncrement="false" autoIncrementSequenceName="Offers_startDate_seq" defaultValue="" name="startDate" nullable="0" physicalName="startDate" precision="0" primaryKeySeq="2" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="91" userDefinedTypeUUID="ee349be3-6af2-46e1-b305-975f5354b009" >
+     <remarks></remarks>
+    </column>
+    <column id="COL68" populated="true" UUID="bcbda871-224d-4674-9fad-f5b53aa80829" autoIncrement="false" autoIncrementSequenceName="Offers_promoId_seq" defaultValue="" name="promoId" nullable="1" physicalName="promoId" precision="0" referenceCount="2" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL69" populated="true" UUID="67f87e04-6052-41fe-89c1-29c653084e84" autoIncrement="false" autoIncrementSequenceName="Offers_offerPrice_seq" defaultValue="" name="offerPrice" nullable="0" physicalName="offerPrice" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="2" userDefinedTypeUUID="115245ce-612c-4d6a-b559-6dd903dd959a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL70" populated="true" UUID="ac06e753-c84c-4809-be7b-c02fad740d26" autoIncrement="false" autoIncrementSequenceName="Offers_endDate_seq" defaultValue="" name="endDate" nullable="0" physicalName="endDate" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="91" userDefinedTypeUUID="ee349be3-6af2-46e1-b305-975f5354b009" >
+     <remarks></remarks>
+    </column>
+    </folder>
+    <folder id="FOLTAB643" populated="true" name="Exported Keys" physicalName="Exported Keys" type="3">
+    </folder>
+    <folder id="FOLTAB642" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
+    </folder>
+    <folder id="FOLTAB644" populated="true" name="Indices" physicalName="Indices" type="4">
+    <index id="IDX71" populated="true" UUID="37a70eb4-7db4-47d7-b441-09fdd6f65fe2" clustered="false" name="offer_pk" physicalName="offer_pk" primaryKeyIndex="true" unique="false" >
+     <index-column id="IDC72" populated="true" UUID="cd887050-6f9f-4222-b207-5ef58aebc61a" ascendingOrDescending="UNSPECIFIED" column-ref="COL65" name="shopId" physicalName="shopId" />
+     <index-column id="IDC73" populated="true" UUID="43ab3b55-7a71-48e7-90a4-69d2128c5e7e" ascendingOrDescending="UNSPECIFIED" column-ref="COL66" name="productId" physicalName="productId" />
+     <index-column id="IDC74" populated="true" UUID="0b910364-1933-4d91-96a1-e83dfb316f8e" ascendingOrDescending="UNSPECIFIED" column-ref="COL67" name="startDate" physicalName="startDate" />
+    </index>
+   </folder>
+  </table>
+  <table id="TAB75" populated="true" UUID="add81541-34cb-41bf-b273-43b2d17f3014" name="Location" objectType="TABLE" physicalName="Locations" >
+   <remarks></remarks>
+   <folder id="FOLTAB751" populated="true" name="Columns" physicalName="Columns" type="1">
+    <column id="COL76" populated="true" UUID="ba428e35-5d5d-4966-a44c-00e3e92435fd" autoIncrement="false" autoIncrementSequenceName="Locations_locationId_seq" defaultValue="" name="locationId" nullable="0" physicalName="locationId" precision="0" primaryKeySeq="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL77" populated="true" UUID="0385bb7d-b256-4ddf-9083-4d592e73b05d" autoIncrement="false" autoIncrementSequenceName="Locations_street_seq" defaultValue="" name="street" nullable="0" physicalName="street" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL78" populated="true" UUID="e785ca23-9cf3-4cf6-86f0-d07430c69ba4" autoIncrement="false" autoIncrementSequenceName="Locations_houseNo_seq" defaultValue="" name="houseNo" nullable="0" physicalName="houseNo" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL79" populated="true" UUID="9e393e33-7ac3-4d8f-9116-a2e85b0b0e11" autoIncrement="false" autoIncrementSequenceName="Locations_city_seq" defaultValue="" name="city" nullable="0" physicalName="city" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    <column id="COL80" populated="true" UUID="26467b97-437a-46be-91e5-0c7d7b4446d2" autoIncrement="false" autoIncrementSequenceName="Locations_postalCode_seq" defaultValue="" name="postalCode" nullable="0" physicalName="postalCode" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="4" userDefinedTypeUUID="63b011c7-c81f-4c75-8271-632b3c87f727" >
+     <remarks></remarks>
+    </column>
+    <column id="COL81" populated="true" UUID="7adb670e-4b7d-4980-bb2b-8c392190f6bb" autoIncrement="false" autoIncrementSequenceName="Locations_boxNr_seq" defaultValue="" name="boxNr" nullable="0" physicalName="boxNr" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+     <remarks></remarks>
+    </column>
+    </folder>
+    <folder id="FOLTAB753" populated="true" name="Exported Keys" physicalName="Exported Keys" type="3">
+    </folder>
+    <folder id="FOLTAB752" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
+    </folder>
+    <folder id="FOLTAB754" populated="true" name="Indices" physicalName="Indices" type="4">
+    <index id="IDX82" populated="true" UUID="1bc39254-6d4a-49a9-862a-8e4dd4224b57" clustered="false" name="location_pk" physicalName="location_pk" primaryKeyIndex="true" unique="false" >
+     <index-column id="IDC83" populated="true" UUID="210f3918-1134-450a-a8b3-ac6ece44d586" ascendingOrDescending="UNSPECIFIED" column-ref="COL76" name="locationId" physicalName="locationId" />
+    </index>
+   </folder>
+  </table>
+  <relationships>
+   <relationship id="REL84" populated="true" UUID="b938cf8d-9449-4551-bd22-cf1fb8667f80" deferrability="7" deleteRule="3" fk-table-ref="TAB14" fkCardinality="7" identifying="false" name="Customers_Transactions_fk" physicalName="Customers_Transactions_fk" pk-table-ref="TAB1" pkCardinality="2" updateRule="3" >
+    <column-mapping id="CMP85" populated="true" UUID="dadc1f19-603f-43e0-8e2c-e7ce16710440" fk-column-ref="COL16" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL2" />
+   </relationship>
+   <relationship id="REL86" populated="true" UUID="89e67ded-bebb-4959-853e-74277e20f397" deferrability="7" deleteRule="3" fk-table-ref="TAB22" fkCardinality="6" identifying="true" name="Transactions_Items_fk" physicalName="Transactions_Items_fk" pk-table-ref="TAB14" pkCardinality="2" updateRule="3" >
+    <column-mapping id="CMP87" populated="true" UUID="492c9bf9-78fe-4c16-a149-21772fea795a" fk-column-ref="COL23" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL15" />
+   </relationship>
+   <relationship id="REL88" populated="true" UUID="c3bafe88-0948-41d3-83c6-cbbb053283ae" deferrability="7" deleteRule="3" fk-table-ref="TAB22" fkCardinality="7" identifying="false" name="Discounts_Items_fk" physicalName="Discounts_Items_fk" pk-table-ref="TAB30" pkCardinality="2" updateRule="3" >
+    <column-mapping id="CMP89" populated="true" UUID="5cfefacf-74d6-4faa-a9cf-b495b53592d8" fk-column-ref="COL26" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL31" />
+   </relationship>
+   <relationship id="REL90" populated="true" UUID="cf99b0c6-5bd8-44b4-9a6e-6b13a3dd285d" deferrability="7" deleteRule="3" fk-table-ref="TAB64" fkCardinality="7" identifying="false" name="Promo_Offers_fk" physicalName="Promo_Offers_fk" pk-table-ref="TAB37" pkCardinality="2" updateRule="3" >
+    <column-mapping id="CMP91" populated="true" UUID="59ab2884-f035-494f-adcf-dadaa9ddb99f" fk-column-ref="COL68" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL38" />
+   </relationship>
+   <relationship id="REL92" populated="true" UUID="f5038d80-a9c4-4e85-b270-3d019b876da3" deferrability="7" deleteRule="3" fk-table-ref="TAB64" fkCardinality="7" identifying="true" name="shops_Offers_fk" physicalName="shops_Offers_fk" pk-table-ref="TAB44" pkCardinality="2" updateRule="3" >
+    <column-mapping id="CMP93" populated="true" UUID="90fb3a9b-dc80-48a4-88a4-329a4e9db4aa" fk-column-ref="COL65" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL45" />
+   </relationship>
+   <relationship id="REL94" populated="true" UUID="663b3e13-8de9-4ca8-b9db-843cf9bfc688" deferrability="7" deleteRule="3" fk-table-ref="TAB14" fkCardinality="7" identifying="false" name="shops_Transactions_fk" physicalName="shops_Transactions_fk" pk-table-ref="TAB44" pkCardinality="2" updateRule="3" >
+    <column-mapping id="CMP95" populated="true" UUID="26e03e77-3bd5-4147-9732-74679ad268d0" fk-column-ref="COL19" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL45" />
+   </relationship>
+   <relationship id="REL96" populated="true" UUID="4fc009a0-a30b-4dcb-aa0e-70f233d64f3f" deferrability="7" deleteRule="3" fk-table-ref="TAB64" fkCardinality="7" identifying="true" name="Products_Offers_fk1" physicalName="Products_Offers_fk1" pk-table-ref="TAB52" pkCardinality="2" updateRule="3" >
+    <column-mapping id="CMP97" populated="true" UUID="e2f4eabf-c99f-4b7d-a39d-b2e68ff28d87" fk-column-ref="COL66" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL53" />
+   </relationship>
+   <relationship id="REL98" populated="true" UUID="2cd5a5fb-667a-4fa1-a7b1-d8428f796c2e" deferrability="7" deleteRule="3" fk-table-ref="TAB22" fkCardinality="7" identifying="true" name="Products_Items_fk" physicalName="Products_Items_fk" pk-table-ref="TAB52" pkCardinality="2" updateRule="3" >
+    <column-mapping id="CMP99" populated="true" UUID="19e3a770-7c1e-4e51-9ad3-10e84465a80a" fk-column-ref="COL24" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL53" />
+   </relationship>
+   <relationship id="REL100" populated="true" UUID="21020e6c-597d-4847-a9f8-c438fa36d529" deferrability="7" deleteRule="3" fk-table-ref="TAB44" fkCardinality="7" identifying="false" name="Locations_shops_fk" physicalName="Locations_shops_fk" pk-table-ref="TAB75" pkCardinality="2" updateRule="3" >
+    <column-mapping id="CMP101" populated="true" UUID="4b7179f0-f95e-4891-b8ed-e208b121badf" fk-column-ref="COL49" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL76" />
+   </relationship>
+  </relationships>
+ </target-database>
+ <ddl-generator type="ca.sqlpower.architect.ddl.GenericDDLGenerator" allow-connection="true"> </ddl-generator>
+ <liquibase-settings useSeparateChangeSets="false" generateId="false" idStart="1"/>
+ <create-kettle-job-settings filePath="" jobName="" schemaName="" kettleJoinType="0" savingToFile="true" />
+ <play-pen zoom="1.0" viewportX="0" viewportY="32" relationship-style="rectilinear" names-displayLogicalNames="true" showPrimaryTag="true" showForeignTag="true" showAlternateTag="true" columnVisibility="ALL" relationshipLabelVisibility="true">
+  <table-pane table-ref="TAB1" x="912" y="540" bgColor="0xbfd6ff" fgColor="0x000000" rounded="false" dashed="false"/>
+  <table-pane table-ref="TAB14" x="649" y="561" bgColor="0xbfd6ff" fgColor="0x000000" rounded="false" dashed="false"/>
+  <table-pane table-ref="TAB22" x="637" y="691" bgColor="0xbfd6ff" fgColor="0x000000" rounded="false" dashed="false"/>
+  <table-pane table-ref="TAB30" x="892" y="749" bgColor="0xc8b7ea" fgColor="0x000000" rounded="false" dashed="false"/>
+  <table-pane table-ref="TAB37" x="20" y="859" bgColor="0xc8b7ea" fgColor="0x000000" rounded="false" dashed="false"/>
+  <table-pane table-ref="TAB44" x="371" y="598" bgColor="0xeeeeee" fgColor="0x000000" rounded="false" dashed="false"/>
+  <table-pane table-ref="TAB52" x="624" y="826" bgColor="0xeeeeee" fgColor="0x000000" rounded="false" dashed="false"/>
+  <table-pane table-ref="TAB64" x="290" y="828" bgColor="0xeeeeee" fgColor="0x000000" rounded="false" dashed="false"/>
+  <table-pane table-ref="TAB75" x="84" y="596" bgColor="0xeeeeee" fgColor="0x000000" rounded="false" dashed="false"/>
+  <table-link relationship-ref="REL86" pkConnection="0.4830917874396135" fkConnection="0.5258215962441315" rLineColor="0x000000" pkLabelText="" fkLabelText="" orientation="132"/>
+  <table-link relationship-ref="REL84" pkConnection="0.41420118343195267" fkConnection="0.494949494949495" rLineColor="0x000000" pkLabelText="" fkLabelText="" orientation="18"/>
+  <table-link relationship-ref="REL88" pkConnection="0.15294117647058825" fkConnection="0.8352941176470589" rLineColor="0x000000" pkLabelText="" fkLabelText="" orientation="18"/>
+  <table-link relationship-ref="REL100" pkConnection="0.45132743362831856" fkConnection="0.494949494949495" rLineColor="0x000000" pkLabelText="" fkLabelText="" orientation="33"/>
+  <table-link relationship-ref="REL92" pkConnection="0.3" fkConnection="0.7040816326530612" rLineColor="0x000000" pkLabelText="" fkLabelText="" orientation="132"/>
+  <table-link relationship-ref="REL90" pkConnection="0.4823529411764706" fkConnection="0.6371681415929203" rLineColor="0x000000" pkLabelText="" fkLabelText="" orientation="33"/>
+  <table-link relationship-ref="REL96" pkConnection="0.3741935483870968" fkConnection="0.49557522123893805" rLineColor="0x000000" pkLabelText="" fkLabelText="" orientation="18"/>
+  <table-link relationship-ref="REL98" pkConnection="0.529126213592233" fkConnection="0.4507042253521127" rLineColor="0x000000" pkLabelText="" fkLabelText="" orientation="72"/>
+  <table-link relationship-ref="REL94" pkConnection="0.31313131313131315" fkConnection="0.6868686868686869" rLineColor="0x000000" pkLabelText="" fkLabelText="" orientation="33"/>
+ </play-pen>
+ <critic-manager>
+  <critic-grouping platformType="Generic" enabled="true">
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.PrimaryKeyCritic" severity="ERROR"/>
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.RelationshipMappingTypeCritic" severity="ERROR"/>
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.EmptyRelationshipCritic" severity="ERROR"/>
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.AlphaNumericNameCritic" severity="ERROR"/>
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.AlphaNumericSequenceNameCritic" severity="ERROR"/>
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.SetDefaultOnColumnWithNoDefaultCritic" severity="ERROR"/>
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.SetNullOnNonNullableColumnCritic" severity="ERROR"/>
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.DuplicateNameCritic" severity="ERROR"/>
+  </critic-grouping>
+  <critic-grouping platformType="DB2" enabled="true">
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.DB2UnsupportedFeaturesCritic" severity="ERROR"/>
+  </critic-grouping>
+  <critic-grouping platformType="H2" enabled="true">
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.H2UnsupportedFeaturesCritic" severity="ERROR"/>
+  </critic-grouping>
+  <critic-grouping platformType="HSQLDB" enabled="true">
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.HSQLDBUnsupportedFeaturesCritic" severity="ERROR"/>
+  </critic-grouping>
+  <critic-grouping platformType="MySQL" enabled="true">
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.MySQLCommentCritic" severity="ERROR"/>
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.MySQLReservedWordsCritic" severity="ERROR"/>
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.MySQLUnsupportedFeaturesCritic" severity="ERROR"/>
+  </critic-grouping>
+  <critic-grouping platformType="Oracle" enabled="true">
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.OraclePhysicalNameCritic" severity="ERROR"/>
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.OracleReservedWordsCritic" severity="ERROR"/>
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.OracleUnsupportedFeaturesCritic" severity="ERROR"/>
+  </critic-grouping>
+  <critic-grouping platformType="PostgreSQL" enabled="true">
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.PostgreSQLReservedWordsCritic" severity="ERROR"/>
+  </critic-grouping>
+  <critic-grouping platformType="SQL Server" enabled="true">
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.SQLServerUnsupportedFeaturesCritic" severity="ERROR"/>
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.SQLServerReservedWordsCritic" severity="ERROR"/>
+  </critic-grouping>
+  <critic-grouping platformType="SQL Server 2000" enabled="true">
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.SQLServer2000UnsupportedFeaturesCritic" severity="ERROR"/>
+  </critic-grouping>
+  <critic-grouping platformType="SQL Server 2005" enabled="true">
+   <critic-settings class="ca.sqlpower.architect.ddl.critic.impl.SQLServer2005UnsupportedFeaturesCritic" severity="ERROR"/>
+  </critic-grouping>
+ </critic-manager>
+ <profiles topNCount="10">
+  </profiles>
+  <olap>
+  </olap>
+  <olap-gui>
+  </olap-gui>
+</architect-project>
