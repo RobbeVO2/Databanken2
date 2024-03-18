@@ -1,12 +1,12 @@
 DROP TABLE products;
 DROP TABLE locations;
 DROP TABLE discounts;
-DROP TABLE products;
-DROP TABLE products;
-
+DROP TABLE klanten;
+DROP TABLE transactions;
+DROP TABLE items;
 
 CREATE TABLE products (
-                          productId INTEGER NOT NULL,
+                          productId INTEGER GENERATED ALWAYS AS IDENTITY,
                           productName VARCHAR2(36) NOT NULL,
                           price NUMBER NOT NULL,
                           unit VARCHAR2(8) NOT NULL,
@@ -17,7 +17,7 @@ CREATE TABLE products (
 );
 
 CREATE TABLE locations (
-                           locationId INTEGER NOT NULL,
+                           locationId INTEGER GENERATED ALWAYS AS IDENTITY,
                            straat VARCHAR2(24) NOT NULL,
                            huisNr VARCHAR2(6) NOT NULL,
                            dorp VARCHAR2(24) NOT NULL,
@@ -29,9 +29,9 @@ CREATE TABLE locations (
 
 CREATE TABLE discounts (
                            discountId INTEGER GENERATED ALWAYS AS IDENTITY,
-                           discountPercentage NUMBER,
-                           discountVanafAantal NUMBER NOT NULL,
-                           discountIsHerhaalbaar NUMBER NOT NULL,
+                           discountPercentage INTEGER,
+                           discountVanafAantal INTEGER NOT NULL,
+                           discountIsHerhaalbaar INTEGER NOT NULL,
                            CONSTRAINT DISCOUNT_PK PRIMARY KEY (discountId)
 );
 
@@ -54,6 +54,7 @@ CREATE TABLE klanten (
                          CONSTRAINT WACHTWOORD_CHARS CHECK(klantWachtwoord LIKE('^[A-Za-z0-9]{8,32}$')),
                          CONSTRAINT TEL_VALIDATED_BOOL CHECK(klantTelGevalideerd IN('Y', 'N')),
                          CONSTRAINT MAIL_VALIDATED_BOOL CHECK(klantEmailGevalideerd IN('Y', 'N'))
+                         CONSTRAINT AANSPREKING CHECK(klantAanspreking IN('Mr', 'Dr', 'Mrs', 'Prof', 'ESQ', 'Messrs', 'Rev', 'Lord', 'Lady', 'Sir', 'St', 'Mme'))
 );
 
 
