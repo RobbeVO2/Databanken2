@@ -22,7 +22,7 @@ CREATE TABLE Products (
                           nutriScore CHAR(1),
                           measurementUnit VARCHAR2(8) NOT NULL,
                           CONSTRAINT PK_PRODUCTS PRIMARY KEY (productId),
-                          CONSTRAINT CHECK_NUTRI_SCORE CHECK (nutriScore IN ('A', 'B', 'C', 'D', 'E'))
+                          CONSTRAINT PRODUCTS_NUTRI_SCORE_CHECK_IN CHECK (nutriScore IN ('A', 'B', 'C', 'D', 'E'))
 );
 COMMENT ON COLUMN Products.productionPrice IS 'in euro''s';
 
@@ -33,7 +33,7 @@ CREATE TABLE DelhaizeShops (
                                phoneNumber VARCHAR2(100) NOT NULL,
                                facebook VARCHAR2(100) NOT NULL,
                                CONSTRAINT PK_DELHAIZE_SHOPS PRIMARY KEY (shopId),
-                               CONSTRAINT CHECK_FACEBOOK CHECK (facebook LIKE '.*facebook\.com.*')
+                               CONSTRAINT DELHAIZE_SHOPS_FACEBOOK_CHECK_LIKE CHECK (facebook LIKE '.*facebook\.com.*')
 );
 
 
@@ -46,7 +46,7 @@ CREATE TABLE Offers (
                         price NUMBER(8, 2) NOT NULL,
                         endDate DATE NOT NULL,
                         CONSTRAINT PK_OFFERS PRIMARY KEY (shopId, productId, startDate),
-                        CONSTRAINT CHECK_DATES CHECK (startDate < endDate)
+                        CONSTRAINT OFFERS_DATES_CHECK_ORDER CHECK (startDate < endDate)
 );
 
 ALTER TABLE Offers ADD CONSTRAINT PROMOS_OFFERS_FK

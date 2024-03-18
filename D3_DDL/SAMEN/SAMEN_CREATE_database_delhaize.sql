@@ -1,59 +1,62 @@
 
 
 
-CREATE TABLE Locations (
-                           locationId NUMBER NOT NULL,
-                           street VARCHAR2(100) NOT NULL,
-                           houseNo NUMBER NOT NULL,
-                           city VARCHAR2(100) NOT NULL,
-                           postalCode VARCHAR2(100) NOT NULL,
-                           boxNr VARCHAR2(100) NOT NULL,
-                           country VARCHAR2(100) NOT NULL,
+CREATE TABLE locations (
+                           locationId INTEGER GENERATED ALWAYS AS IDENTITY,
+                           street VARCHAR2(24) NOT NULL,
+                           houseNo VARCHAR2(6) NOT NULL,
+                           city VARCHAR2(24) NOT NULL,
+                           country VARCHAR2(20) NOT NULL,
+                           boxNr VARCHAR2(6),
                            CONSTRAINT LOCATION_PK PRIMARY KEY (locationId)
 );
 
 
 CREATE TABLE Products (
-                          productId NUMBER NOT NULL,
-                          productName VARCHAR2(100) NOT NULL,
-                          barCode VARCHAR2(100) NOT NULL,
-                          productUnit VARCHAR2(100) NOT NULL,
-                          productDescription VARCHAR2(100) NOT NULL,
-                          manufacturer VARCHAR2(100) NOT NULL,
-                          nutriScore CHAR,
-                          productQuantity NUMBER NOT NULL,
-                          CONSTRAINT PRODUCT_PK PRIMARY KEY (productId)
+                          productId INTEGER GENERATED ALWAYS AS IDENTITY,
+                          productionPrice NUMBER(7, 2) NOT NULL,
+                          name VARCHAR2(30) NOT NULL,
+                          quantity INTEGER NOT NULL,
+                          description VARCHAR2(60),
+                          manufacturer VARCHAR2(32),
+                          nutriScore CHAR(1),
+                          measurementUnit VARCHAR2(8) NOT NULL,
+                          CONSTRAINT PK_PRODUCTS PRIMARY KEY (productId),
+                          CONSTRAINT PRODUCTS_NUTRI_SCORE_CHECK_IN CHECK (nutriScore IN ('A', 'B', 'C', 'D', 'E'))
+);
+COMMENT ON COLUMN Products.productionPrice IS 'in euro''s';
+
+
+CREATE TABLE DelhaizeShops (
+                               shopId INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY,
+                               locationId INTEGER NOT NULL,
+                               name VARCHAR2(100) NOT NULL,
+                               phoneNumber VARCHAR2(100) NOT NULL,
+                               facebook VARCHAR2(100) NOT NULL,
+                               CONSTRAINT PK_DELHAIZE_SHOPS PRIMARY KEY (shopId),
+                               CONSTRAINT DELHAIZE_SHOPS_FACEBOOK_CHECK_LIKE CHECK (facebook LIKE '.*facebook\.com.*')
 );
 
 
-CREATE TABLE shops (
-                       shopId NUMBER NOT NULL,
-                       names VARCHAR2(100) NOT NULL,
-                       phoneNumber VARCHAR2(100),
-                       facebook VARCHAR2(100),
-                       locationId NUMBER NOT NULL,
-                       CONSTRAINT SHOP_PK PRIMARY KEY (shopId)
-);
-
-
-CREATE TABLE Promo (
-                       promoId NUMBER GENERATED ALWAYS AS IDENTITY,
-                       condition VARCHAR2(100),
-                       percentage NUMBER NOT NULL,
-                       startingQuantity NUMBER NOT NULL,
-                       CONSTRAINT PROMO_PK PRIMARY KEY (promoId)
+CREATE TABLE Promos (
+                        promoId INTEGER GENERATED ALWAYS AS IDENTITY,
+                        condition VARCHAR2(30),
+                        percentage NUMBER(4, 2) NOT NULL,
+                        startingQuantity NUMBER(1, 0) NOT NULL,
+                        CONSTRAINT PK_PROMOS PRIMARY KEY (promoId)
 );
 
 
 CREATE TABLE Offers (
-                        shopId NUMBER NOT NULL,
-                        productId NUMBER NOT NULL,
+                        shopId INTEGER NOT NULL,
+                        productId INTEGER NOT NULL,
                         startDate DATE NOT NULL,
-                        promoId NUMBER,
-                        price NUMBER NOT NULL,
+                        promoId INTEGER NOT NULL,
+                        quantity INTEGER NOT NULL,
+                        price NUMBER(8, 2) NOT NULL,
                         endDate DATE NOT NULL,
-                        quantity NUMBER NOT NULL,
-                        CONSTRAINT OFFER_PK PRIMARY KEY (shopId, productId, startDate)
+                        CONSTRAINT PK_OFFERS PRIMARY KEY (shopId, productId, startDate),
+                        CONSTRAINT OFFERS_DATES_CHECK_ORDER CHECK (startDate < endDate)
 );
 
 
@@ -67,40 +70,39 @@ CREATE TABLE Discounts (
 
 
 CREATE TABLE Customers (
-                           customerId NUMBER NOT NULL,
-                           email VARCHAR2(100),
-                           registrationDate DATE NOT NULL,
-                           name VARCHAR2(100) NOT NULL,
-                           tel VARCHAR2(100),
-                           locationId NUMBER NOT NULL,
+                           CustomerId INTEGER GENERATED ALWAYS AS IDENTITY,
+                           email VARCHAR2(32) NOT NULL,
+                           CustomerPoints INTEGER NOT NULL,
+                           password VARCHAR2(32) NOT NULL,
+                           title VARCHAR2(10) NOT NULL,
+                           firstName VARCHAR2(12) NOT NULL,
+                           lastName VARCHAR2(20) NOT NULL,
+                           phoneNumber VARCHAR2(12),
                            birthDate DATE NOT NULL,
-                           customerPoints NUMBER NOT NULL,
-                           password VARCHAR2(100) NOT NULL,
-                           firstName VARCHAR2(100) NOT NULL,
-                           lastName VARCHAR2(100) NOT NULL,
-                           title VARCHAR2(100) NOT NULL,
-                           isEmailValidated NUMBER NOT NULL,
-                           isTelValidated NUMBER NOT NULL,
-                           CONSTRAINT CUSTOMER_PK PRIMARY KEY (customerId)
+                           telValidated CHAR(1) NOT NULL,
+                           emailValidated CHAR(1) NOT NULL,
+                           locationId INTEGER NOT NULL,
+                           CONSTRAINT PK_CUSTOMERS PRIMARY KEY (CustomerId),
+                           CONSTRAINT CUSTOMERS_PASSWORD_CHECK_LIKE CHECK(password LIKE('^[A-Za-z0-9]{8,32}$')),
+                           CONSTRAINT CUSTOMERS_TEL_VALIDATED_CHECK_BOOL CHECK(telValidated IN('Y', 'N')),
+                           CONSTRAINT CUSTOMERS_MAIL_VALIDATED_CHECK_BOOL CHECK(emailValidated IN('Y', 'N')),
+                           CONSTRAINT CUSTOMERS_TITLE_CHECK_IN CHECK(title IN ('Mr', 'Dr', 'Mrs', 'Prof', 'ESQ', 'Messrs', 'Rev', 'Lord', 'Lady', 'Sir', 'St', 'Mme'))
 );
 
-
-CREATE TABLE Transactions (
-                              transactionId NUMBER NOT NULL,
-                              customerId NUMBER NOT NULL,
+CREATE TABLE transactions (
+                              transactionId INTEGER GENERATED AS IDENTITY,
+                              CustomerId INTEGER NOT NULL,
                               transactionDate DATE NOT NULL,
-                              isPaid NUMBER NOT NULL,
-                              shopId NUMBER NOT NULL,
-                              CONSTRAINT TRANSACTION_PK PRIMARY KEY (transactionId)
+                              CONSTRAINT PK_TRANSACTIONS PRIMARY KEY (transactionId)
 );
 
 
-CREATE TABLE Items (
-                       transactionId NUMBER NOT NULL,
-                       productId NUMBER NOT NULL,
-                       amount NUMBER NOT NULL,
-                       discountId NUMBER,
-                       CONSTRAINT ITEM_PK PRIMARY KEY (transactionId, productId)
+CREATE TABLE items (
+                       itemId INTEGER GENERATED AS IDENTITY,
+                       transactionId INTEGER NOT NULL,
+                       productId INTEGER NOT NULL,
+                       discountId INTEGER NOT NULL,
+                       CONSTRAINT PK_ITEMS PRIMARY KEY (itemId)
 );
 
 
@@ -114,7 +116,7 @@ ALTER TABLE Customers ADD CONSTRAINT LOCATIONS_CUSTOMERS_FK
         REFERENCES Locations (locationId)
             NOT DEFERRABLE;
 
-ALTER TABLE Offers ADD CONSTRAINT PRODUCTS_OFFERS_FK1
+ALTER TABLE Offers ADD CONSTRAINT PRODUCTS_OFFERS_FK
     FOREIGN KEY (productId)
         REFERENCES Products (productId)
             NOT DEFERRABLE;

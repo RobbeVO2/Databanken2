@@ -1,7 +1,7 @@
 DROP TABLE products;
 DROP TABLE locations;
 DROP TABLE discounts;
-DROP TABLE klanten;
+DROP TABLE Customeren;
 DROP TABLE transactions;
 DROP TABLE items;
 
@@ -13,56 +13,55 @@ CREATE TABLE products (
                           quantity NUMBER NOT NULL,
                           amount NUMBER NOT NULL,
                           nutriScore VARCHAR2(1),
-                          CONSTRAINT PRODUCT_PK PRIMARY KEY (productId)
+                          CONSTRAINT PK_PRODUCTS PRIMARY KEY (productId)
 );
 
 CREATE TABLE locations (
                            locationId INTEGER GENERATED ALWAYS AS IDENTITY,
-                           straat VARCHAR2(24) NOT NULL,
-                           huisNr VARCHAR2(6) NOT NULL,
-                           dorp VARCHAR2(24) NOT NULL,
-                           land VARCHAR2(20) NOT NULL,
-                           busNr VARCHAR2(6),
-                           CONSTRAINT LOCATION_PK PRIMARY KEY (locationId)
+                           street VARCHAR2(24) NOT NULL,
+                           houseNo VARCHAR2(6) NOT NULL,
+                           city VARCHAR2(24) NOT NULL,
+                           country VARCHAR2(20) NOT NULL,
+                           boxNr VARCHAR2(6),
+                           CONSTRAINT PK_LOCATIONS PRIMARY KEY (locationId)
 );
 
 
 CREATE TABLE discounts (
                            discountId INTEGER GENERATED ALWAYS AS IDENTITY,
                            discountPercentage INTEGER,
-                           discountVanafAantal INTEGER NOT NULL,
-                           discountIsHerhaalbaar INTEGER NOT NULL,
-                           CONSTRAINT DISCOUNT_PK PRIMARY KEY (discountId)
+                           discountStartsFromQuantity INTEGER NOT NULL,
+                           discountIsRepeatable INTEGER NOT NULL,
+                           CONSTRAINT PK_DISCOUNTS PRIMARY KEY (discountId)
 );
 
 
-CREATE TABLE klanten (
-                         klantId INTEGER GENERATED ALWAYS AS IDENTITY,
-                         klantEmail VARCHAR2(32) NOT NULL,
-                         klantPunten INTEGER NOT NULL,
-                         klantWachtwoord VARCHAR2(32) NOT NULL,
-                         klantAanspreking VARCHAR2(10) NOT NULL,
-                         klantVoornaam VARCHAR2(12) NOT NULL,
-                         klantAchternaam VARCHAR2(20) NOT NULL,
-                         klantTelefoon VARCHAR2(12),
-                         klantGeboorteDatum DATE NOT NULL,
-                         klantTelGevalideerd CHAR(1) NOT NULL,
-                         klantEmailGevalideerd CHAR(1) NOT NULL,
-                         klantLocationId INTEGER NOT NULL,
+CREATE TABLE Customers (
+                         CustomerId INTEGER GENERATED ALWAYS AS IDENTITY,
+                         email VARCHAR2(32) NOT NULL,
+                         CustomerPoints INTEGER NOT NULL,
+                         password VARCHAR2(32) NOT NULL,
+                         title VARCHAR2(10) NOT NULL,
+                         firstName VARCHAR2(12) NOT NULL,
+                         lastName VARCHAR2(20) NOT NULL,
+                         phoneNumber VARCHAR2(12),
+                         birthDate DATE NOT NULL,
+                         telValidated CHAR(1) NOT NULL,
+                         emailValidated CHAR(1) NOT NULL,
                          locationId INTEGER NOT NULL,
-                         CONSTRAINT KLANT_PK PRIMARY KEY (klantId),
-                         CONSTRAINT WACHTWOORD_CHARS CHECK(klantWachtwoord LIKE('^[A-Za-z0-9]{8,32}$')),
-                         CONSTRAINT TEL_VALIDATED_BOOL CHECK(klantTelGevalideerd IN('Y', 'N')),
-                         CONSTRAINT MAIL_VALIDATED_BOOL CHECK(klantEmailGevalideerd IN('Y', 'N'))
-                         CONSTRAINT AANSPREKING CHECK(klantAanspreking IN('Mr', 'Dr', 'Mrs', 'Prof', 'ESQ', 'Messrs', 'Rev', 'Lord', 'Lady', 'Sir', 'St', 'Mme'))
+                         CONSTRAINT PK_CUSTOMERS PRIMARY KEY (CustomerId),
+                         CONSTRAINT CUSTOMERS_PASSWORD_CHECK_LIKE CHECK(password LIKE('^[A-Za-z0-9]{8,32}$')),
+                         CONSTRAINT CUSTOMERS_TEL_VALIDATED_CHECK_BOOL CHECK(telValidated IN('Y', 'N')),
+                         CONSTRAINT CUSTOMERS_MAIL_VALIDATED_CHECK_BOOL CHECK(emailValidated IN('Y', 'N')),
+                         CONSTRAINT CUSTOMERS_TITLE_CHECK_IN CHECK(title IN ('Mr', 'Dr', 'Mrs', 'Prof', 'ESQ', 'Messrs', 'Rev', 'Lord', 'Lady', 'Sir', 'St', 'Mme'))
 );
 
 
 CREATE TABLE transactions (
                               transactionId INTEGER GENERATED AS IDENTITY,
-                              klantId INTEGER NOT NULL,
+                              CustomerId INTEGER NOT NULL,
                               transactionDate DATE NOT NULL,
-                              CONSTRAINT TRANSACTION_PK PRIMARY KEY (transactionId)
+                              CONSTRAINT PK_TRANSACTIONS PRIMARY KEY (transactionId)
 );
 
 
@@ -71,7 +70,7 @@ CREATE TABLE items (
                        transactionId INTEGER NOT NULL,
                        productId INTEGER NOT NULL,
                        discountId INTEGER NOT NULL,
-                       CONSTRAINT ITEM_PK PRIMARY KEY (itemId)
+                       CONSTRAINT PK_ITEMS PRIMARY KEY (itemId)
 );
 
 
@@ -85,14 +84,14 @@ ALTER TABLE items ADD CONSTRAINT DISCOUNTS_ITEMS_FK
         REFERENCES discounts (discountId)
         NOT DEFERRABLE;
 
-ALTER TABLE klanten ADD CONSTRAINT LOCATIONS_KLANTEN_FK
+ALTER TABLE Customeren ADD CONSTRAINT LOCATIONS_CustomerEN_FK
     FOREIGN KEY (locationId)
         REFERENCES locations (locationId)
         NOT DEFERRABLE;
 
-ALTER TABLE transactions ADD CONSTRAINT KLANTEN_TRANSACTIONS_FK
-    FOREIGN KEY (klantId)
-        REFERENCES klanten (klantId)
+ALTER TABLE transactions ADD CONSTRAINT CustomerEN_TRANSACTIONS_FK
+    FOREIGN KEY (CustomerId)
+        REFERENCES Customeren (CustomerId)
         NOT DEFERRABLE;
 
 ALTER TABLE items ADD CONSTRAINT TRANSACTIONS_ITEMS_FK
