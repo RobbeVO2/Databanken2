@@ -73,7 +73,7 @@ informatiebehoefte + Normalisatie
         S1:
 [Informatie_Behoeften_S1.pdf](..%2F..%2FD2_NORMALISATIE%2FS1_normalisatie%2FInformatie_Behoeften_S1.pdf)
 
-[normalisatie_S1.ods](..%2F..%2FD2_NORMALISATIE%2FS1_normalisatie%2Fnormalisatie_S1.ods)
+[normalisatie_S1.pdf](..%2F..%2FD2_NORMALISATIE%2FS1_normalisatie%2Fnormalisatie_S1.pdf)
 
         S2:
 [Informatie_Behoeften_S2.pdf](..%2F..%2FD2_NORMALISATIE%2FS2_normalisatie%2FInformatie_Behoeften_S2.pdf)
@@ -81,8 +81,7 @@ informatiebehoefte + Normalisatie
 [S2_normalisatie.pdf](..%2F..%2FD2_NORMALISATIE%2FS2_normalisatie%2FS2_normalisatie.pdf)
 
         SAMEN:
-[normalisatie_SAMEN_echt.xlsx](..%2F..%2FD2_NORMALISATIE%2FSAMEN_integratie%2Fnormalisatie_SAMEN_echt.xlsx)
-
+[normalisatie_SAMEN.pdf](..%2F..%2FD2_NORMALISATIE%2FSAMEN_integratie%2Fnormalisatie_SAMEN.pdf)
 
 Verschillen na Normalisatie
 ---
