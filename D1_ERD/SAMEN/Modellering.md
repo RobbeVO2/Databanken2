@@ -40,7 +40,7 @@ TOP DOWN MODELERING
 - Product: nutriScore must have a value of A, B, C, D, E or null
 
         S2
-- Customer: password must be between 8 and 128 characters long, must contain at least 1 capital letter and a number
+- Customer: password must be between 8 and 32 characters long, and is made up of alphabetical characters and numbers
 - Customer: title must have a value of Mr, Dr, Mrs, Prof, ESQ, Messrs, Rev, Lord, Lady, Sir, St or Mme
 
 
