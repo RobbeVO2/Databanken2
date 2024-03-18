@@ -28,7 +28,7 @@
     <folder id="FOLTAB12" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
     </folder>
     <folder id="FOLTAB14" populated="true" name="Indices" physicalName="Indices" type="4">
-    <index id="IDX5" populated="true" UUID="fa58262b-3ec8-4c56-b38e-f82ca529908c" clustered="false" name="transaction_pk" physicalName="transaction_pk" primaryKeyIndex="true" unique="false" >
+    <index id="IDX5" populated="true" UUID="fa58262b-3ec8-4c56-b38e-f82ca529908c" clustered="false" name="transaction_pk" physicalName="TRANSACTION_PK" primaryKeyIndex="true" unique="false" >
      <index-column id="IDC6" populated="true" UUID="e8c771f0-e58b-4a65-be32-2c6ba7adb28d" ascendingOrDescending="UNSPECIFIED" column-ref="COL2" name="transactionId" physicalName="transactionId" />
     </index>
    </folder>
@@ -81,7 +81,7 @@
     <folder id="FOLTAB72" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
     </folder>
     <folder id="FOLTAB74" populated="true" name="Indices" physicalName="Indices" type="4">
-    <index id="IDX21" populated="true" UUID="eccd9fc3-0111-49d3-b01f-db48781bb749" clustered="false" name="klant_pk" physicalName="klant_pk" primaryKeyIndex="true" unique="false" >
+    <index id="IDX21" populated="true" UUID="eccd9fc3-0111-49d3-b01f-db48781bb749" clustered="false" name="klant_pk" physicalName="KLANT_PK" primaryKeyIndex="true" unique="false" >
      <index-column id="IDC22" populated="true" UUID="4e1bd64b-d2dd-45bd-9c2f-9242177b8574" ascendingOrDescending="UNSPECIFIED" column-ref="COL8" name="klantId" physicalName="klantId" />
     </index>
    </folder>
@@ -113,7 +113,7 @@
     <folder id="FOLTAB232" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
     </folder>
     <folder id="FOLTAB234" populated="true" name="Indices" physicalName="Indices" type="4">
-    <index id="IDX30" populated="true" UUID="80324433-edb0-43b0-b385-3208d06c0036" clustered="false" name="location_pk" physicalName="location_pk" primaryKeyIndex="true" unique="false" >
+    <index id="IDX30" populated="true" UUID="80324433-edb0-43b0-b385-3208d06c0036" clustered="false" name="location_pk" physicalName="LOCATION_PK" primaryKeyIndex="true" unique="false" >
      <index-column id="IDC31" populated="true" UUID="31a7341f-aa6c-4485-b225-325ffb15fbb2" ascendingOrDescending="UNSPECIFIED" column-ref="COL24" name="locationId" physicalName="locationId" />
     </index>
    </folder>
@@ -136,7 +136,7 @@
     <folder id="FOLTAB322" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
     </folder>
     <folder id="FOLTAB324" populated="true" name="Indices" physicalName="Indices" type="4">
-    <index id="IDX36" populated="true" UUID="161fc497-6c9a-49f8-a737-942735f13ee4" clustered="false" name="item_pk" physicalName="item_pk" primaryKeyIndex="true" unique="false" >
+    <index id="IDX36" populated="true" UUID="161fc497-6c9a-49f8-a737-942735f13ee4" clustered="false" name="item_pk" physicalName="ITEM_PK" primaryKeyIndex="true" unique="false" >
      <index-column id="IDC37" populated="true" UUID="28ce708e-e8af-4a11-bd00-04c0e87c4156" ascendingOrDescending="UNSPECIFIED" column-ref="COL33" name="transactionId" physicalName="transactionId" />
      <index-column id="IDC38" populated="true" UUID="f0ca586b-a1a5-410e-a9df-9c320b5c1884" ascendingOrDescending="UNSPECIFIED" column-ref="COL34" name="productId" physicalName="productId" />
     </index>
@@ -163,7 +163,7 @@
     <folder id="FOLTAB392" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
     </folder>
     <folder id="FOLTAB394" populated="true" name="Indices" physicalName="Indices" type="4">
-    <index id="IDX44" populated="true" UUID="0021b92a-bd40-49cc-afbd-d3d151b9561b" clustered="false" name="discount_pk" physicalName="discount_pk" primaryKeyIndex="true" unique="false" >
+    <index id="IDX44" populated="true" UUID="0021b92a-bd40-49cc-afbd-d3d151b9561b" clustered="false" name="discount_pk" physicalName="DISCOUNT_PK" primaryKeyIndex="true" unique="false" >
      <index-column id="IDC45" populated="true" UUID="d60508ec-8706-4bfa-a895-94a186a01e9d" ascendingOrDescending="UNSPECIFIED" column-ref="COL40" name="discountId" physicalName="discountId" />
     </index>
    </folder>
@@ -198,30 +198,30 @@
     <folder id="FOLTAB462" populated="true" name="Imported Keys" physicalName="Imported Keys" type="2">
     </folder>
     <folder id="FOLTAB464" populated="true" name="Indices" physicalName="Indices" type="4">
-    <index id="IDX54" populated="true" UUID="fa255a5b-4d58-4c8e-965e-e3c4709dbe9f" clustered="false" name="product_pk" physicalName="product_pk" primaryKeyIndex="true" unique="false" >
+    <index id="IDX54" populated="true" UUID="fa255a5b-4d58-4c8e-965e-e3c4709dbe9f" clustered="false" name="product_pk" physicalName="PRODUCT_PK" primaryKeyIndex="true" unique="false" >
      <index-column id="IDC55" populated="true" UUID="375d1604-80c8-41c6-b649-50d6ea4fb0eb" ascendingOrDescending="UNSPECIFIED" column-ref="COL47" name="productId" physicalName="productId" />
     </index>
    </folder>
   </table>
   <relationships>
-   <relationship id="REL56" populated="true" UUID="9a715dcc-72a5-48a2-9629-3748fc9c0ebe" deferrability="7" deleteRule="3" fk-table-ref="TAB32" fkCardinality="7" identifying="true" name="transactions_items_fk" physicalName="transactions_items_fk" pk-table-ref="TAB1" pkCardinality="2" updateRule="3" >
+   <relationship id="REL56" populated="true" UUID="9a715dcc-72a5-48a2-9629-3748fc9c0ebe" deferrability="7" deleteRule="3" fk-table-ref="TAB32" fkCardinality="7" identifying="true" name="transactions_items_fk" physicalName="TRANSACTIONS_ITEMS_FK" pk-table-ref="TAB1" pkCardinality="2" updateRule="3" >
     <column-mapping id="CMP57" populated="true" UUID="2c0f291e-fd61-41be-be57-74d19d26780c" fk-column-ref="COL33" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL2" />
    </relationship>
-   <relationship id="REL58" populated="true" UUID="64d2c7d8-74e2-4fae-b3df-fac2f82348ad" deferrability="7" deleteRule="3" fk-table-ref="TAB1" fkCardinality="7" identifying="false" name="klanten_transactions_fk" physicalName="klanten_transactions_fk" pk-table-ref="TAB7" pkCardinality="2" updateRule="3" >
+   <relationship id="REL58" populated="true" UUID="64d2c7d8-74e2-4fae-b3df-fac2f82348ad" deferrability="7" deleteRule="3" fk-table-ref="TAB1" fkCardinality="7" identifying="false" name="klanten_transactions_fk" physicalName="KLANTEN_TRANSACTIONS_FK" pk-table-ref="TAB7" pkCardinality="2" updateRule="3" >
     <column-mapping id="CMP59" populated="true" UUID="bd8be4c2-d63b-4d98-980c-d366f5ec45c6" fk-column-ref="COL3" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL8" />
    </relationship>
-   <relationship id="REL60" populated="true" UUID="7b1b8b76-af1e-4f94-815d-5a80f9a79b1d" deferrability="7" deleteRule="3" fk-table-ref="TAB7" fkCardinality="7" identifying="false" name="locations_klanten_fk" physicalName="locations_klanten_fk" pk-table-ref="TAB23" pkCardinality="2" updateRule="3" >
+   <relationship id="REL60" populated="true" UUID="7b1b8b76-af1e-4f94-815d-5a80f9a79b1d" deferrability="7" deleteRule="3" fk-table-ref="TAB7" fkCardinality="7" identifying="false" name="locations_klanten_fk" physicalName="LOCATIONS_KLANTEN_FK" pk-table-ref="TAB23" pkCardinality="2" updateRule="3" >
     <column-mapping id="CMP61" populated="true" UUID="616010d0-5bae-4917-a54d-891e0a3b157f" fk-column-ref="COL20" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL24" />
    </relationship>
-   <relationship id="REL62" populated="true" UUID="a2845557-00a1-48dc-98a9-262c71a4791b" deferrability="7" deleteRule="3" fk-table-ref="TAB32" fkCardinality="7" identifying="false" name="discounts_items_fk" physicalName="discounts_items_fk" pk-table-ref="TAB39" pkCardinality="2" updateRule="3" >
+   <relationship id="REL62" populated="true" UUID="a2845557-00a1-48dc-98a9-262c71a4791b" deferrability="7" deleteRule="3" fk-table-ref="TAB32" fkCardinality="7" identifying="false" name="discounts_items_fk" physicalName="DISCOUNTS_ITEMS_FK" pk-table-ref="TAB39" pkCardinality="2" updateRule="3" >
     <column-mapping id="CMP63" populated="true" UUID="8dff647f-f15e-4d54-973a-13c274d7d262" fk-column-ref="COL35" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL40" />
    </relationship>
-   <relationship id="REL64" populated="true" UUID="cc038782-0245-4263-8ca2-c4bc2d491491" deferrability="7" deleteRule="3" fk-table-ref="TAB32" fkCardinality="7" identifying="true" name="products_items_fk" physicalName="products_items_fk" pk-table-ref="TAB46" pkCardinality="2" updateRule="3" >
+   <relationship id="REL64" populated="true" UUID="cc038782-0245-4263-8ca2-c4bc2d491491" deferrability="7" deleteRule="3" fk-table-ref="TAB32" fkCardinality="7" identifying="true" name="products_items_fk" physicalName="PRODUCTS_ITEMS_FK" pk-table-ref="TAB46" pkCardinality="2" updateRule="3" >
     <column-mapping id="CMP65" populated="true" UUID="af37406a-a706-46e1-a0b8-c550b32d77a6" fk-column-ref="COL34" name="Column Mapping" physicalName="Column Mapping" pk-column-ref="COL47" />
    </relationship>
   </relationships>
  </target-database>
- <ddl-generator type="ca.sqlpower.architect.ddl.GenericDDLGenerator" allow-connection="true"> </ddl-generator>
+ <ddl-generator type="ca.sqlpower.architect.ddl.Oracle8DDLGenerator" allow-connection="false"> </ddl-generator>
  <liquibase-settings useSeparateChangeSets="false" generateId="false" idStart="1"/>
  <create-kettle-job-settings filePath="" jobName="" schemaName="" kettleJoinType="0" savingToFile="true" />
  <play-pen zoom="1.0" viewportX="0" viewportY="0" relationship-style="rectilinear" names-displayLogicalNames="true" showPrimaryTag="true" showForeignTag="true" showAlternateTag="true" columnVisibility="ALL" relationshipLabelVisibility="true">
