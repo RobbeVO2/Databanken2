@@ -1,7 +1,6 @@
 
 
-
-CREATE TABLE locations (
+CREATE TABLE Locations (
                            locationId INTEGER GENERATED ALWAYS AS IDENTITY,
                            street VARCHAR2(24) NOT NULL,
                            houseNo VARCHAR2(6) NOT NULL,
@@ -28,7 +27,7 @@ COMMENT ON COLUMN Products.productionPrice IS 'in euro''s';
 
 
 CREATE TABLE DelhaizeShops (
-                               shopId INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY,
+                               shopId INTEGER GENERATED ALWAYS AS IDENTITY,
                                locationId INTEGER NOT NULL,
                                name VARCHAR2(100) NOT NULL,
                                phoneNumber VARCHAR2(100) NOT NULL,
@@ -106,7 +105,7 @@ CREATE TABLE items (
 );
 
 
-ALTER TABLE shops ADD CONSTRAINT LOCATIONS_SHOPS_FK
+ALTER TABLE DelhaizeShops ADD CONSTRAINT LOCATIONS_SHOPS_FK
     FOREIGN KEY (locationId)
         REFERENCES Locations (locationId)
             NOT DEFERRABLE;
@@ -128,17 +127,12 @@ ALTER TABLE Items ADD CONSTRAINT PRODUCTS_ITEMS_FK
 
 ALTER TABLE Offers ADD CONSTRAINT SHOPS_OFFERS_FK
     FOREIGN KEY (shopId)
-        REFERENCES shops (shopId)
-            NOT DEFERRABLE;
-
-ALTER TABLE Transactions ADD CONSTRAINT SHOPS_TRANSACTIONS_FK
-    FOREIGN KEY (shopId)
-        REFERENCES shops (shopId)
+        REFERENCES DelhaizeShops (shopId)
             NOT DEFERRABLE;
 
 ALTER TABLE Offers ADD CONSTRAINT PROMO_OFFERS_FK
     FOREIGN KEY (promoId)
-        REFERENCES Promo (promoId)
+        REFERENCES Promos (promoId)
             NOT DEFERRABLE;
 
 ALTER TABLE Items ADD CONSTRAINT DISCOUNTS_ITEMS_FK

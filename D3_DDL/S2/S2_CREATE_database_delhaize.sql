@@ -1,11 +1,11 @@
-DROP TABLE products;
-DROP TABLE locations;
-DROP TABLE discounts;
-DROP TABLE Customeren;
-DROP TABLE transactions;
-DROP TABLE items;
+DROP TABLE Products;
+DROP TABLE Locations;
+DROP TABLE Discounts;
+DROP TABLE Customers;
+DROP TABLE Transactions;
+DROP TABLE Items;
 
-CREATE TABLE products (
+CREATE TABLE Products (
                           productId INTEGER GENERATED ALWAYS AS IDENTITY,
                           productName VARCHAR2(36) NOT NULL,
                           price NUMBER NOT NULL,
@@ -16,7 +16,7 @@ CREATE TABLE products (
                           CONSTRAINT PK_PRODUCTS PRIMARY KEY (productId)
 );
 
-CREATE TABLE locations (
+CREATE TABLE Locations (
                            locationId INTEGER GENERATED ALWAYS AS IDENTITY,
                            street VARCHAR2(24) NOT NULL,
                            houseNo VARCHAR2(6) NOT NULL,
@@ -27,7 +27,7 @@ CREATE TABLE locations (
 );
 
 
-CREATE TABLE discounts (
+CREATE TABLE Discounts (
                            discountId INTEGER GENERATED ALWAYS AS IDENTITY,
                            discountPercentage INTEGER,
                            discountStartsFromQuantity INTEGER NOT NULL,
@@ -57,7 +57,7 @@ CREATE TABLE Customers (
 );
 
 
-CREATE TABLE transactions (
+CREATE TABLE Transactions (
                               transactionId INTEGER GENERATED AS IDENTITY,
                               CustomerId INTEGER NOT NULL,
                               transactionDate DATE NOT NULL,
@@ -65,7 +65,7 @@ CREATE TABLE transactions (
 );
 
 
-CREATE TABLE items (
+CREATE TABLE Items (
                        itemId INTEGER GENERATED AS IDENTITY,
                        transactionId INTEGER NOT NULL,
                        productId INTEGER NOT NULL,
@@ -74,27 +74,27 @@ CREATE TABLE items (
 );
 
 
-ALTER TABLE items ADD CONSTRAINT PRODUCTS_ITEMS_FK
+ALTER TABLE Items ADD CONSTRAINT PRODUCTS_ITEMS_FK
     FOREIGN KEY (productId)
-        REFERENCES products (productId)
+        REFERENCES Products (productId)
         NOT DEFERRABLE;
 
-ALTER TABLE items ADD CONSTRAINT DISCOUNTS_ITEMS_FK
+ALTER TABLE Items ADD CONSTRAINT DISCOUNTS_ITEMS_FK
     FOREIGN KEY (discountId)
-        REFERENCES discounts (discountId)
+        REFERENCES Discounts (discountId)
         NOT DEFERRABLE;
 
-ALTER TABLE Customeren ADD CONSTRAINT LOCATIONS_CustomerEN_FK
+ALTER TABLE Customers ADD CONSTRAINT LOCATIONS_CustomerEN_FK
     FOREIGN KEY (locationId)
-        REFERENCES locations (locationId)
+        REFERENCES Locations (locationId)
         NOT DEFERRABLE;
 
-ALTER TABLE transactions ADD CONSTRAINT CustomerEN_TRANSACTIONS_FK
+ALTER TABLE Transactions ADD CONSTRAINT CustomerEN_TRANSACTIONS_FK
     FOREIGN KEY (CustomerId)
-        REFERENCES Customeren (CustomerId)
+        REFERENCES Customers (CustomerId)
         NOT DEFERRABLE;
 
-ALTER TABLE items ADD CONSTRAINT TRANSACTIONS_ITEMS_FK
+ALTER TABLE Items ADD CONSTRAINT TRANSACTIONS_ITEMS_FK
     FOREIGN KEY (transactionId)
-        REFERENCES transactions (transactionId)
+        REFERENCES Transactions (transactionId)
         NOT DEFERRABLE;

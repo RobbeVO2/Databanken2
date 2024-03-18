@@ -27,7 +27,7 @@ CREATE TABLE Products (
 COMMENT ON COLUMN Products.productionPrice IS 'in euro''s';
 
 CREATE TABLE DelhaizeShops (
-                               shopId INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY,
+                               shopId INTEGER GENERATED ALWAYS AS IDENTITY,
                                locationId INTEGER NOT NULL,
                                name VARCHAR2(100) NOT NULL,
                                phoneNumber VARCHAR2(100) NOT NULL,
