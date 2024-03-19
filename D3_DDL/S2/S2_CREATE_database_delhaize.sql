@@ -1,9 +1,12 @@
+DROP TABLE Items;
+DROP TABLE Transactions;
+DROP TABLE Customers;
 DROP TABLE Products;
 DROP TABLE Locations;
 DROP TABLE Discounts;
-DROP TABLE Customers;
-DROP TABLE Transactions;
-DROP TABLE Items;
+
+
+
 
 CREATE TABLE Products (
                           productId INTEGER GENERATED ALWAYS AS IDENTITY,
@@ -31,8 +34,10 @@ CREATE TABLE Discounts (
                            discountId INTEGER GENERATED ALWAYS AS IDENTITY,
                            discountPercentage INTEGER,
                            discountStartsFromQuantity INTEGER NOT NULL,
-                           discountIsRepeatable INTEGER NOT NULL,
-                           CONSTRAINT PK_DISCOUNTS PRIMARY KEY (discountId)
+                           discountIsRepeatable CHAR(1) NOT NULL,
+                           CONSTRAINT PK_DISCOUNTS PRIMARY KEY (discountId),
+                           CONSTRAINT PK_REPEATABLE CHECK(discountIsRepeatable IN ('Y', 'N')),
+                           CONSTRAINT PK_PERCENTAGE CHECK(discountPercentage BETWEEN 0 AND 100)
 );
 
 
@@ -50,7 +55,7 @@ CREATE TABLE Customers (
                          emailValidated CHAR(1) NOT NULL,
                          locationId INTEGER NOT NULL,
                          CONSTRAINT PK_CUSTOMERS PRIMARY KEY (CustomerId),
-                         CONSTRAINT CUSTOMERS_PASSWORD_CHECK_LIKE CHECK(password LIKE('^[A-Za-z0-9]{8,32}$')),
+                         CONSTRAINT CUSTOMERS_PASSWORD_CHECK_LIKE CHECK(REGEXP_LIKE(password,'^[A-Za-z0-9]{8,32}$')),
                          CONSTRAINT CUSTOMERS_TEL_VALIDATED_CHECK_BOOL CHECK(telValidated IN('Y', 'N')),
                          CONSTRAINT CUSTOMERS_MAIL_VALIDATED_CHECK_BOOL CHECK(emailValidated IN('Y', 'N')),
                          CONSTRAINT CUSTOMERS_TITLE_CHECK_IN CHECK(title IN ('Mr', 'Dr', 'Mrs', 'Prof', 'ESQ', 'Messrs', 'Rev', 'Lord', 'Lady', 'Sir', 'St', 'Mme'))
@@ -69,7 +74,7 @@ CREATE TABLE Items (
                        itemId INTEGER GENERATED AS IDENTITY,
                        transactionId INTEGER NOT NULL,
                        productId INTEGER NOT NULL,
-                       discountId INTEGER NOT NULL,
+                       discountId INTEGER,
                        CONSTRAINT PK_ITEMS PRIMARY KEY (itemId)
 );
 
