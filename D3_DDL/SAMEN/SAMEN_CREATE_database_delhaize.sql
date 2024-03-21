@@ -1,3 +1,12 @@
+DROP TABLE Locations;
+DROP TABLE Products;
+DROP TABLE Promos;
+DROP TABLE DelhaizeShops;
+DROP TABLE Discounts;
+DROP TABLE Items;
+DROP TABLE Transactions;
+DROP TABLE Offers;
+DROP TABLE Customers;
 
 
 CREATE TABLE Locations (
@@ -29,18 +38,18 @@ COMMENT ON COLUMN Products.productionPrice IS 'in euro''s';
 CREATE TABLE DelhaizeShops (
                                shopId INTEGER GENERATED ALWAYS AS IDENTITY,
                                locationId INTEGER NOT NULL,
-                               name VARCHAR2(100) NOT NULL,
-                               phoneNumber VARCHAR2(100) NOT NULL,
-                               facebook VARCHAR2(100) NOT NULL,
+                               name VARCHAR2(40) NOT NULL,
+                               phoneNumber VARCHAR2(15),
+                               facebook VARCHAR2(80),
                                CONSTRAINT PK_DELHAIZE_SHOPS PRIMARY KEY (shopId),
-                               CONSTRAINT DELHAIZE_SHOPS_FACEBOOK_CHECK_LIKE CHECK (facebook LIKE '.*facebook\.com.*')
+                               CONSTRAINT DELHAIZE_SHOPS_FACEBOOK_CHECK_LIKE CHECK (REGEXP_LIKE(facebook, '.*facebook\.com.*'))
 );
 
 
 CREATE TABLE Promos (
                         promoId INTEGER GENERATED ALWAYS AS IDENTITY,
-                        condition VARCHAR2(30),
-                        percentage NUMBER(4, 2) NOT NULL,
+                        condition VARCHAR2(55),
+                        percentage NUMBER(5, 2) NOT NULL,
                         startingQuantity NUMBER(1, 0) NOT NULL,
                         CONSTRAINT PK_PROMOS PRIMARY KEY (promoId)
 );
@@ -69,7 +78,7 @@ CREATE TABLE Discounts (
 
 
 CREATE TABLE Customers (
-                           CustomerId INTEGER GENERATED ALWAYS AS IDENTITY,
+                           customerId INTEGER GENERATED ALWAYS AS IDENTITY,
                            email VARCHAR2(32) NOT NULL,
                            CustomerPoints INTEGER NOT NULL,
                            password VARCHAR2(32) NOT NULL,
@@ -81,14 +90,14 @@ CREATE TABLE Customers (
                            telValidated CHAR(1) NOT NULL,
                            emailValidated CHAR(1) NOT NULL,
                            locationId INTEGER NOT NULL,
-                           CONSTRAINT PK_CUSTOMERS PRIMARY KEY (CustomerId),
+                           CONSTRAINT PK_CUSTOMERS PRIMARY KEY (customerId),
                            CONSTRAINT CUSTOMERS_PASSWORD_CHECK_LIKE CHECK(password LIKE('^[A-Za-z0-9]{8,32}$')),
                            CONSTRAINT CUSTOMERS_TEL_VALIDATED_CHECK_BOOL CHECK(telValidated IN('Y', 'N')),
                            CONSTRAINT CUSTOMERS_MAIL_VALIDATED_CHECK_BOOL CHECK(emailValidated IN('Y', 'N')),
                            CONSTRAINT CUSTOMERS_TITLE_CHECK_IN CHECK(title IN ('Mr', 'Dr', 'Mrs', 'Prof', 'ESQ', 'Messrs', 'Rev', 'Lord', 'Lady', 'Sir', 'St', 'Mme'))
 );
 
-CREATE TABLE transactions (
+CREATE TABLE Transactions (
                               transactionId INTEGER GENERATED AS IDENTITY,
                               CustomerId INTEGER NOT NULL,
                               transactionDate DATE NOT NULL,
@@ -96,7 +105,7 @@ CREATE TABLE transactions (
 );
 
 
-CREATE TABLE items (
+CREATE TABLE Items (
                        itemId INTEGER GENERATED AS IDENTITY,
                        transactionId INTEGER NOT NULL,
                        productId INTEGER NOT NULL,
