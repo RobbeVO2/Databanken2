@@ -118,4 +118,5 @@ VALUES (
            NULL
        );
 
-SELECT * FROM LOCATIONS;
+
+SELECT * FROM DISCOUNTS;
