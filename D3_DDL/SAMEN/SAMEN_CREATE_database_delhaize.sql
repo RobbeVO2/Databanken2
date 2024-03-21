@@ -40,16 +40,16 @@ CREATE TABLE DelhaizeShops (
                                locationId INTEGER NOT NULL,
                                name VARCHAR2(40) NOT NULL,
                                phoneNumber VARCHAR2(15),
-                               facebook VARCHAR2(64),
+                               facebook VARCHAR2(80),
                                CONSTRAINT PK_DELHAIZE_SHOPS PRIMARY KEY (shopId),
-                               CONSTRAINT DELHAIZE_SHOPS_FACEBOOK_CHECK_LIKE CHECK (facebook LIKE '.*facebook\.com.*')
+                               CONSTRAINT DELHAIZE_SHOPS_FACEBOOK_CHECK_LIKE CHECK (REGEXP_LIKE(facebook, '.*facebook\.com.*'))
 );
 
 
 CREATE TABLE Promos (
                         promoId INTEGER GENERATED ALWAYS AS IDENTITY,
-                        condition VARCHAR2(30),
-                        percentage NUMBER(4, 2) NOT NULL,
+                        condition VARCHAR2(55),
+                        percentage NUMBER(5, 2) NOT NULL,
                         startingQuantity NUMBER(1, 0) NOT NULL,
                         CONSTRAINT PK_PROMOS PRIMARY KEY (promoId)
 );
