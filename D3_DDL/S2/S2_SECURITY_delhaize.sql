@@ -1,0 +1,24 @@
+DROP USER bob;
+DROP ROLE transaction_manager;
+DROP ROLE item_manager;
+
+CREATE ROLE transaction_manager;
+GRANT ALL ON PROJECT.TRANSACTIONS TO transaction_manager;
+GRANT CREATE SESSION TO transaction_manager;
+
+CREATE ROLE item_manager;
+GRANT SELECT,INSERT,DELETE ON PROJECT.ITEMS TO item_manager;
+GRANT CREATE SESSION TO item_manager;
+
+CREATE USER bob IDENTIFIED BY The_Builder1;
+GRANT transaction_manager,item_manager TO bob;
+
+/*
+CREATE VIEW item_list AS
+SELECT (DISCOUNTID, PRODUCTID, DISCOUNTID, T.TRANSACTIONDATE) FROM ITEMS
+JOIN PROJECT.TRANSACTIONS T on T.TRANSACTIONID = ITEMS.TRANSACTIONID;
+*/
+
+
+
+
