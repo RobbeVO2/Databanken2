@@ -2,7 +2,17 @@ DROP TABLE PROMOS CASCADE CONSTRAINTS;
 DROP TABLE PRODUCTS CASCADE CONSTRAINTS;
 DROP TABLE OFFERS CASCADE CONSTRAINTS;
 DROP TABLE DELHAIZESHOPS CASCADE CONSTRAINTS;
+DROP TABLE Locations CASCADE CONSTRAINTS;
 
+CREATE TABLE Locations (
+                           locationId INTEGER GENERATED ALWAYS AS IDENTITY,
+                           street VARCHAR2(24) NOT NULL,
+                           houseNo VARCHAR2(6) NOT NULL,
+                           city VARCHAR2(24) NOT NULL,
+                           country VARCHAR2(20) NOT NULL,
+                           boxNr VARCHAR2(6),
+                           CONSTRAINT PK_LOCATIONS PRIMARY KEY (locationId)
+);
 
 CREATE TABLE Promos (
                         promoId INTEGER GENERATED ALWAYS AS IDENTITY,
@@ -41,7 +51,7 @@ CREATE TABLE Offers (
                         shopId INTEGER NOT NULL,
                         productId INTEGER NOT NULL,
                         startDate DATE NOT NULL,
-                        promoId INTEGER NOT NULL,
+                        promoId INTEGER,
                         quantity INTEGER NOT NULL,
                         price NUMBER(8, 2) NOT NULL,
                         endDate DATE NOT NULL,

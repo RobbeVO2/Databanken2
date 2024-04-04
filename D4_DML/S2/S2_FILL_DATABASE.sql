@@ -117,6 +117,3 @@ VALUES (
            (SELECT productId FROM products WHERE productName = 'Chicken Breast'),
            NULL
        );
-
-
-SELECT * FROM DISCOUNTS;
