@@ -9,7 +9,6 @@ SELECT 'S2-Z  : Items'                       , (SELECT COUNT(*) FROM ITEMS)     
 SELECT 'S1_   : Locations'                   , (SELECT COUNT(*) FROM LOCATIONS)                    FROM DUAL;
 
 
-/*  */
 SELECT CASE WHEN ds.SHOPID IS NULL THEN NULL ELSE 'shop ' || ds.SHOPID || ': ' || ds.NAME END AS shop,
        CASE WHEN o.PRODUCTID IS NULL OR o.SHOPID IS NULL THEN NULL
             ELSE 'product ' || o.PRODUCTID || ' in shop ' || o.SHOPID || ' for ' || o.PRICE END as offer,
@@ -23,10 +22,7 @@ JOIN PROMOS pr on o.PROMOID = pr.PROMOID;
 SELECT ds.NAME shop, l.*, o.PRODUCTID, o.PRICE
 FROM LOCATIONS l
 JOIN DELHAIZESHOPS ds ON l.LOCATIONID = ds.LOCATIONID
-<<<<<<< HEAD
 JOIN OFFERS o ON o.SHOPID=ds.SHOPID
-=======
->>>>>>> e64fe155175a8b88b7ff0606f27e0fcfdf136f66
 ORDER BY l.LOCATIONID;
 
 INSERT INTO Products (productionPrice, name, quantity, description, manufacturer, nutriScore, measurementUnit) VALUES
@@ -40,7 +36,7 @@ INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endD
 
 DROP VIEW Top3ExpensiveOffers CASCADE CONSTRAINTS;
 
-CREATE VIEW Top3ExpensiveOffers AS
+CREATE VIEW PROJECT.Top3ExpensiveOffers AS
 SELECT o.price, ds.name AS shop_name, p.name AS product_name, pr.percentage, pr.STARTINGQUANTITY FROM PROJECT.OFFERS o
 JOIN PROJECT.DELHAIZESHOPS ds on ds.SHOPID = o.SHOPID
 JOIN PROJECT.PRODUCTS p on o.PRODUCTID = p.PRODUCTID
@@ -48,9 +44,9 @@ JOIN PROJECT.PROMOS pr on pr.PROMOID = o.PROMOID
 ORDER BY o.PRICE DESC
 FETCH FIRST 3 ROWS ONLY;
 
-GRANT SELECT ON Top3ExpensiveOffers TO PUBLIC;
+DROP PUBLIC SYNONYM S1_VIEW_SYNONYM
 
-SELECT * FROM Top3ExpensiveOffers
+CREATE PUBLIC SYNONYM S1_VIEW_SYNONYM FOR PROJECT.Top3ExpensiveOffers;
 
+GRANT SELECT ON S1_VIEW_SYNONYM TO PUBLIC;
 
-/*kleine aanpassing voor push*/
