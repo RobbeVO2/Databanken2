@@ -47,4 +47,4 @@ GRANT SELECT ON Top3ExpensiveOffers TO PUBLIC;
 SELECT * FROM Top3ExpensiveOffers
 
 
-
+/*kleine aanpassing voor push*/
