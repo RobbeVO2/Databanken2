@@ -1,0 +1,59 @@
+User
+CREATE TABLE locations (
+                           locationId NUMBER NOT NULL,
+                           straat VARCHAR2 NOT NULL,
+                           huisNr VARCHAR2 NOT NULL,
+                           dorp VARCHAR2 NOT NULL,
+                           land VARCHAR2 NOT NULL,
+                           busNr VARCHAR2 NOT NULL,
+                           CONSTRAINT LOCATION_PK PRIMARY KEY (locationId)
+);
+
+VARCHAR and VARCHAR2 give syntax errors. The sql dialect is set to oracle
+ChatGPT
+In Oracle SQL, the correct data type to use for variable-length character strings is VARCHAR2. If you're encountering syntax errors, it might be due to other reasons such as the specific SQL environment you're using or any other surrounding code. However, I'll provide you with the corrected CREATE TABLE statement using VARCHAR2:
+
+sql
+Copy code
+CREATE TABLE locations (
+    locationId NUMBER NOT NULL,
+    straat VARCHAR2(100) NOT NULL,
+    huisNr VARCHAR2(20) NOT NULL,
+    dorp VARCHAR2(50) NOT NULL,
+    land VARCHAR2(50) NOT NULL,
+    busNr VARCHAR2(20) NOT NULL,
+    CONSTRAINT LOCATION_PK PRIMARY KEY (locationId)
+);
+In this example:
+
+VARCHAR2(100) for straat assumes the street name can be up to 100 characters long.
+VARCHAR2(20) for huisNr and busNr assumes house number and bus number can be up to 20 characters long.
+VARCHAR2(50) for dorp and land assumes village/town and country names can be up to 50 characters long. Adjust the length as per your requirements.
+User
+CREATE TABLE Promo (
+                       promoId NUMBER NOT NULL,
+                       condition VARCHAR2(100),
+                       percentage NUMBER NOT NULL,
+                       startingQuantity NUMBER NOT NULL,
+                       CONSTRAINT PROMO_PK PRIMARY KEY (promoId)
+);
+
+How do i make promoId into an identity column?
+ChatGPT
+In Oracle SQL, you can create an identity column using the GENERATED ALWAYS AS IDENTITY syntax. Here's how you can modify your CREATE TABLE statement to make promoId an identity column:
+
+sql
+Copy code
+CREATE TABLE Promo (
+    promoId NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    condition VARCHAR2(100),
+    percentage NUMBER NOT NULL,
+    startingQuantity NUMBER NOT NULL
+);
+In this modification:
+
+promoId is specified as a NUMBER column.
+GENERATED ALWAYS AS IDENTITY automatically generates sequential values for promoId whenever a new row is inserted into the table.
+PRIMARY KEY constraint is added to the promoId column to enforce uniqueness and to make it the primary key of the table.
+This setup ensures that promoId will be automatically populated with unique values as new rows are inserted into the table, without requiring you to explicitly specify values for it during insert operations.
+
