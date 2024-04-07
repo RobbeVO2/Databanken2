@@ -1,0 +1,128 @@
+Prompt 1:
+
+User
+Elke student maakt een document op waar je je informatiebehoefte opmaakt. Je neemt alle attributen vanuit je relationeel model en voegt deze samen in een samenhangend informatiebehoefte. (bijvoorbeeld: voorbeeldfactuur, structuuroverzicht)
+Dit is al een voorbereiding op de testdata die je in je M3 moet genereren (5 rijen per tabel)
+Zet deze per student in folder:
+leg uit aub
+
+ChatGPT
+Het lijkt erop dat je een opdracht beschrijft waarbij studenten een document moeten maken waarin ze hun informatiebehoefte opstellen, gebaseerd op een relationeel model. Hier zijn de stappen die studenten kunnen volgen:
+
+Relationeel model attributen:
+
+Laat de studenten hun relationeel model bekijken en alle attributen van elke tabel noteren. Bijvoorbeeld, als er tabellen zijn zoals "Studenten," "Vakken," en "Resultaten," noteer dan alle velden in elke tabel (bijv. student_id, student_naam, vak_id, vak_naam, resultaat, enz.).
+Samenvoegen van attributen:
+
+Vraag studenten om de attributen te groeperen op basis van de informatie die ze willen verkrijgen. Bijvoorbeeld, als ze informatie nodig hebben over de resultaten van studenten in bepaalde vakken, kunnen ze attributen zoals student_naam, vak_naam en resultaat samenvoegen.
+Informatiebehoefte opstellen:
+
+Laat de studenten een samenhangende informatiebehoefte opstellen op basis van de samengevoegde attributen. Bijvoorbeeld: "Ik wil informatie over de resultaten van studenten voor specifieke vakken, inclusief de namen van de studenten en de vakken, voorbereidend op het genereren van testdata."
+Voorbeeldfactuur/structuuroverzicht:
+
+Geef studenten een voorbeeld van hoe ze hun informatiebehoefte kunnen structureren. Bijvoorbeeld, een structuuroverzicht met secties zoals "Benodigde informatie," "Gewenste uitvoer," en "Voorbeeldquery."
+Mappenstructuur opzetten:
+
+Laat studenten een mapstructuur maken waarin ze hun documenten organiseren. Bijvoorbeeld, mappen voor elke student met submappen voor verschillende documenten, zoals "Informatiebehoefte" en "Voorbeeldquery."
+Uitleg:
+
+Geef studenten een korte uitleg over het belang van deze oefening in het kader van het genereren van testdata voor M3 (Module 3). Bespreek hoe het begrijpen van de informatiebehoefte helpt bij het efficiënt genereren van relevante testdata.
+Door deze stappen te volgen, kunnen studenten hun relationele model effectief vertalen naar een informatiebehoefte en zich voorbereiden op het genereren van testdata in M3. De mappenstructuur helpt bij het organiseren van hun werk voor een overzichtelijke presentatie.
+
+
+
+
+Prompt 2:
+
+User
+wat staat er op een offerte van een leverancier van delhaize
+ChatGPT
+Helaas kan ik geen specifieke informatie verstrekken over de inhoud van offertes van leveranciers van Delhaize, omdat de exacte details afhankelijk zijn van de overeenkomst tussen Delhaize en de specifieke leverancier. Offertes bevatten doorgaans echter enkele standaardelementen zoals:
+
+Bedrijfsgegevens: Naam, adres, contactgegevens en eventueel registratienummers van zowel de leverancier als Delhaize.
+
+Offertedatum en geldigheidsduur: De datum waarop de offerte is uitgegeven en de periode waarbinnen de prijzen en voorwaarden geldig zijn.
+
+Offertenummer: Een uniek identificatienummer voor de offerte.
+
+Product- of dienstspecificaties: Gedetailleerde beschrijvingen van de aangeboden producten of diensten, inclusief hoeveelheden, kwaliteit, specificaties, enz.
+
+Prijzen: Duidelijke vermelding van prijzen voor elk product of elke dienst, inclusief eventuele belastingen, heffingen en kortingen.
+
+Leveringsvoorwaarden: Informatie over leveringskosten, levertijden, locaties en eventuele specifieke voorwaarden met betrekking tot de logistiek.
+
+Betalingsvoorwaarden: Details over betalingstermijnen, facturering en eventuele voorwaarden met betrekking tot betalingswijzen.
+
+Geldigheidsvoorwaarden: Voorwaarden waaronder de offerte kan worden herzien of ingetrokken.
+
+Algemene voorwaarden: Juridische en contractuele bepalingen die de rechten en plichten van beide partijen regelen.
+
+Handtekening: Ruimte voor handtekeningen van bevoegde vertegenwoordigers van zowel de leverancier als Delhaize om de overeenkomst te bevestigen.
+
+Het is belangrijk om op te merken dat de exacte inhoud kan variëren, afhankelijk van de branche, de aard van de producten of diensten en de specifieke overeenkomst tussen Delhaize en de leverancier. Als u specifieke informatie nodig heeft, raad ik u aan contact op te nemen met Delhaize of de betreffende leverancier voor gedetailleerde informatie over hun offerteproces en documentatie.
+
+User
+hoe zou dit eruit kunnen zien?
+ChatGPT
+Hier is een voorbeeld van hoe een offerte van een leverancier aan Delhaize eruit zou kunnen zien:
+
+less
+Copy code
+Offerte
+Offertenummer: [Uniek nummer]
+Datum: [Datum]
+
+Leverancier:
+[Naam bedrijf]
+[Adres]
+[Telefoonnummer]
+[E-mailadres]
+[Registratienummer]
+
+Klant:
+Delhaize Supermarkt
+[Adres Delhaize]
+[Contactpersoon bij Delhaize]
+
+Geachte [Contactpersoon bij Delhaize],
+
+Hierbij presenteren wij onze offerte voor de levering van producten aan Delhaize Supermarkt, zoals besproken tijdens onze eerdere correspondentie. Wij zijn ervan overtuigd dat onze producten voldoen aan uw eisen en verwachtingen en kijken ernaar uit om een waardevolle zakelijke relatie met u op te bouwen.
+
+Productspecificaties:
+- Product 1: [Beschrijving, hoeveelheid, kwaliteit, specificaties, etc.]
+- Product 2: [Beschrijving, hoeveelheid, kwaliteit, specificaties, etc.]
+- ...
+- Product N: [Beschrijving, hoeveelheid, kwaliteit, specificaties, etc.]
+
+Prijzen:
+- Product 1: [Prijs per eenheid]
+- Product 2: [Prijs per eenheid]
+- ...
+- Product N: [Prijs per eenheid]
+
+Leveringsvoorwaarden:
+- Leveringskosten: [Specificeer indien van toepassing]
+- Levertijd: [Geschatte levertijd]
+- Leveringslocatie: [Adres waar producten moeten worden geleverd]
+
+Betalingsvoorwaarden:
+- Betalingstermijn: [Termijn voor betaling]
+- Factureringsinformatie: [Factureringsdetails]
+- Betalingswijze: [Betalingsmethoden]
+
+Geldigheidsduur:
+Deze offerte is geldig tot [Datum] en is onderhevig aan wijzigingen daarna.
+
+Algemene voorwaarden:
+- [Algemene voorwaarden van het bedrijf]
+- [Andere specifieke voorwaarden]
+
+Gelieve deze offerte te bevestigen door deze te ondertekenen en terug te sturen naar het bovengenoemde adres of per e-mail naar [E-mailadres].
+
+Met vriendelijke groet,
+
+[Naam en functie van de vertegenwoordiger van de leverancier]
+[Handtekening]
+
+[Naam van het bedrijf]
+Dit is slechts een voorbeeld en de daadwerkelijke inhoud kan variëren op basis van de specifieke producten, prijzen en voorwaarden die in de offerte worden vermeld.

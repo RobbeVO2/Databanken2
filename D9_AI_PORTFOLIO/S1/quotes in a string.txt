@@ -1,0 +1,14 @@
+User
+how do I type ' in a string defined as 'string' in oracle
+ChatGPT
+To include a single quote character (') within a string literal defined using single quotes in Oracle, you can use two single quotes consecutively. For example:
+
+sql
+Copy code
+SELECT 'It''s a sunny day' FROM dual;
+In this example, the two consecutive single quotes ('') represent a single quote character within the string literal. When you execute this query, the result will be:
+
+css
+Copy code
+It's a sunny day
+This is because the second single quote is treated as an escape character, allowing you to include a single quote within the string literal without terminating it prematurely.
