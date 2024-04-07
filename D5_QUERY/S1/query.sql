@@ -9,7 +9,6 @@ SELECT 'S2-Z  : Items'                       , (SELECT COUNT(*) FROM ITEMS)     
 SELECT 'S1_   : Locations'                   , (SELECT COUNT(*) FROM LOCATIONS)                    FROM DUAL;
 
 
-/*  */
 SELECT CASE WHEN ds.SHOPID IS NULL THEN NULL ELSE 'shop ' || ds.SHOPID || ': ' || ds.NAME END AS shop,
        CASE WHEN o.PRODUCTID IS NULL OR o.SHOPID IS NULL THEN NULL
             ELSE 'product ' || o.PRODUCTID || ' in shop ' || o.SHOPID || ' for ' || o.PRICE END as offer,
@@ -23,20 +22,9 @@ JOIN PROMOS pr on o.PROMOID = pr.PROMOID;
 SELECT ds.NAME shop, l.*, o.PRODUCTID, o.PRICE
 FROM LOCATIONS l
 JOIN DELHAIZESHOPS ds ON l.LOCATIONID = ds.LOCATIONID
-<<<<<<< HEAD
 JOIN OFFERS o ON o.SHOPID=ds.SHOPID
-=======
->>>>>>> e64fe155175a8b88b7ff0606f27e0fcfdf136f66
 ORDER BY l.LOCATIONID;
 
-INSERT INTO Products (productionPrice, name, quantity, description, manufacturer, nutriScore, measurementUnit) VALUES
-    (0.35, 'Chiquita Bananas', 1, 'Fresh and ripe bananas', 'Chiquita', 'F', 'kg');
-
-INSERT INTO DelhaizeShops (locationId, name, phoneNumber, facebook) VALUES
-    ((SELECT a.LOCATIONID from LOCATIONS a WHERE lower(a.CITY) = 'brussels' AND lower(a.STREET) = 'rue montoyer'), 'SHOP & GO DELHAIZE EU PARLIAMENT', '+32494328274', 'www.google.com/be');
-
-INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endDate) VALUES
-    ((SELECT d.SHOPID from DELHAIZESHOPS d WHERE upper(d.NAME) = 'SHOP & GO DELHAIZE EU PARLIAMENT'), (SELECT pd.PRODUCTID FROM PRODUCTS pd WHERE lower(pd.NAME) = 'jonagold apple'), (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual) + 14, (SELECT PROMOID from PROMOS pm WHERE pm.CONDITION = 'Apples: Buy 2 or more, Get 20% off'), 6, 1.98, (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual));
 
 DROP VIEW Top3ExpensiveOffers CASCADE CONSTRAINTS;
 
@@ -53,4 +41,3 @@ GRANT SELECT ON Top3ExpensiveOffers TO PUBLIC;
 SELECT * FROM Top3ExpensiveOffers
 
 
-/*kleine aanpassing voor push*/
