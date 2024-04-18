@@ -111,7 +111,11 @@ CREATE TABLE Items (
                        itemId INTEGER GENERATED AS IDENTITY,
                        transactionId INTEGER NOT NULL,
                        productId INTEGER NOT NULL,
+                       shopId INTEGER NOT NULL,
+                       startDate DATE NOT NULL,
                        discountId INTEGER,
+                       expirationDate DATE,
+                       warrantyInfo VARCHAR(50),
                        CONSTRAINT PK_ITEMS PRIMARY KEY (itemId)
 );
 
@@ -131,9 +135,9 @@ ALTER TABLE Offers ADD CONSTRAINT PRODUCTS_OFFERS_FK
         REFERENCES Products (productId)
             NOT DEFERRABLE;
 
-ALTER TABLE Items ADD CONSTRAINT PRODUCTS_ITEMS_FK
-    FOREIGN KEY (productId)
-        REFERENCES Products (productId)
+ALTER TABLE Items ADD CONSTRAINT OFFERS_ITEMS_FK
+    FOREIGN KEY (productId, shopId, startDate)
+        REFERENCES Offers (productId, shopId, startDate)
             NOT DEFERRABLE;
 
 ALTER TABLE Offers ADD CONSTRAINT SHOPS_OFFERS_FK

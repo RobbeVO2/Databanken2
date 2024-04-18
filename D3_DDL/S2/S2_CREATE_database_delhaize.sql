@@ -36,8 +36,8 @@ CREATE TABLE Discounts (
                            discountStartsFromQuantity INTEGER NOT NULL,
                            discountIsRepeatable CHAR(1) NOT NULL,
                            CONSTRAINT PK_DISCOUNTS PRIMARY KEY (discountId),
-                           CONSTRAINT PK_REPEATABLE CHECK(discountIsRepeatable IN ('Y', 'N')),
-                           CONSTRAINT PK_PERCENTAGE CHECK(discountPercentage BETWEEN 0 AND 100)
+                           CONSTRAINT DISCOUNT_REPEATABLE_CHECK_BOOL CHECK(discountIsRepeatable IN ('Y', 'N')),
+                           CONSTRAINT DISCOUNT_PERCENTAGE_CHECK_RANGE CHECK(discountPercentage BETWEEN 0 AND 100)
 );
 
 

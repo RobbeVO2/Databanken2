@@ -75,7 +75,7 @@ INSERT INTO DelhaizeShops (locationId, name, phoneNumber, facebook) VALUES
 -- Adding new offers based on the adjusted promos
 -- Adjusting quantity and price to reflect the new promo requirements
 INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endDate) VALUES
-    ((SELECT d.SHOPID from DELHAIZESHOPS d WHERE upper(d.NAME) = 'SHOP & GO DELHAIZE EU PARLIAMENT'), (SELECT pd.PRODUCTID FROM PRODUCTS pd WHERE lower(pd.NAME) = 'jonagold apple'), (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual), (SELECT PROMOID from PROMOS pm WHERE pm.CONDITION = 'Apples: Buy 2 or more, Get 20% off'), 6, 1.98, (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual) + 14);
+    ((SELECT d.SHOPID from DELHAIZESHOPS d WHERE upper(d.NAME) = 'SHOP & GO DELHAIZE EU PARLIAMENT'), (SELECT pd.PRODUCTID FROM PRODUCTS pd WHERE lower(pd.NAME) = 'jonagold apple'), TO_DATE('2024-03-19', 'YYYY-MM-DD') , (SELECT PROMOID from PROMOS pm WHERE pm.CONDITION = 'Apples: Buy 2 or more, Get 20% off'), 6, 1.98, TO_DATE('2024-03-19', 'YYYY-MM-DD') + 14);
 INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endDate) VALUES
     ((SELECT d.SHOPID from DELHAIZESHOPS d WHERE upper(d.NAME) = 'SHOP & GO DELHAIZE CENTRAAL STATION'), (SELECT pd.PRODUCTID FROM PRODUCTS pd WHERE lower(pd.NAME) = '365 essential skim milk'), (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual), (SELECT PROMOID from PROMOS pm WHERE pm.CONDITION = '25% off on purchase of 3 or more Milk cartons'), 3, 1.86, (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual) + 14);
 INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endDate) VALUES
@@ -84,6 +84,14 @@ INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endD
     ((SELECT d.SHOPID from DELHAIZESHOPS d WHERE upper(d.NAME) = 'MEGA IMAGE UNIRII'), (SELECT pd.PRODUCTID FROM PRODUCTS pd WHERE lower(pd.NAME) = 'skyr yogurt'), (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual), (SELECT PROMOID from PROMOS pm WHERE pm.CONDITION = 'Buy 2 or more Yogurts, Get 10% off'), 2, 2.98, (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual) + 14);
 INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endDate) VALUES
     ((SELECT d.SHOPID from DELHAIZESHOPS d WHERE upper(d.NAME) = 'SUPER INDO MAMPANG'), (SELECT pd.PRODUCTID FROM PRODUCTS pd WHERE lower(pd.NAME) = 'chiquita bananas'), (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual), (SELECT PROMOID from PROMOS pm WHERE pm.CONDITION = 'Weekend Special: Buy 5 Bananas, Get 1 Free'), 1, 2.49, (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual) + 14);
+INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endDate) VALUES
+    ((SELECT d.SHOPID from DELHAIZESHOPS d WHERE upper(d.NAME) = 'SUPER INDO MAMPANG'), (SELECT pd.PRODUCTID FROM PRODUCTS pd WHERE lower(pd.NAME) = 'actimel milk'), (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual), (SELECT PROMOID from PROMOS pm WHERE pm.CONDITION = 'Weekend Special: Buy 5 Bananas, Get 1 Free'), 1, 2.49, (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual) + 14);
+INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endDate) VALUES
+    ((SELECT d.SHOPID from DELHAIZESHOPS d WHERE upper(d.NAME) = 'SUPER INDO MAMPANG'), (SELECT pd.PRODUCTID FROM PRODUCTS pd WHERE lower(pd.NAME) = 'fyffes banana'), (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual), (SELECT PROMOID from PROMOS pm WHERE pm.CONDITION = 'Weekend Special: Buy 5 Bananas, Get 1 Free'), 1, 2.49, (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual) + 14);
+INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endDate) VALUES
+    ((SELECT d.SHOPID from DELHAIZESHOPS d WHERE upper(d.NAME) = 'SUPER INDO MAMPANG'), (SELECT pd.PRODUCTID FROM PRODUCTS pd WHERE lower(pd.NAME) = 'pink lady apple'), (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual), (SELECT PROMOID from PROMOS pm WHERE pm.CONDITION = 'Weekend Special: Buy 5 Bananas, Get 1 Free'), 1, 2.49, (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual) + 14);
+INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endDate) VALUES
+    ((SELECT d.SHOPID from DELHAIZESHOPS d WHERE upper(d.NAME) = 'SUPER INDO MAMPANG'), (SELECT pd.PRODUCTID FROM PRODUCTS pd WHERE lower(pd.NAME) = 'chicken breast'), (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual), (SELECT PROMOID from PROMOS pm WHERE pm.CONDITION = 'Weekend Special: Buy 5 Bananas, Get 1 Free'), 1, 2.49, (SELECT TO_DATE('2024-03-19', 'YYYY-MM-DD') FROM dual) + 14);
 
 INSERT INTO CUSTOMERS (EMAIL, CUSTOMERPOINTS, PASSWORD, TITLE, FIRSTNAME, LASTNAME, PHONENUMBER, BIRTHDATE, TELVALIDATED, EMAILVALIDATED, LOCATIONID)
 VALUES('john@example.com', 100, 'Password1', 'Mr', 'John', 'Doe', '123456789', TO_DATE('1990-05-15', 'YYYY-MM-DD'), 'Y', 'Y', (SELECT locationId FROM locations WHERE STREET = 'Main St'));
@@ -107,66 +115,104 @@ VALUES((SELECT CUSTOMERS.CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'alice@example.
 INSERT INTO transactions (CUSTOMERID, transactionDate)
 VALUES((SELECT CUSTOMERS.CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'sam@example.com'), TO_DATE('2024-03-05', 'YYYY-MM-DD'));
 
-INSERT INTO items (transactionId, productId, discountId)
+-- John's transactions
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
 VALUES (
            (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'john@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-01', 'YYYY-MM-DD'))),
-           (SELECT productId FROM products WHERE NAME = 'pink lady Apple'),
-           (SELECT discountId FROM discounts WHERE discountPercentage = 100 AND DISCOUNTSTARTSFROMQUANTITY = 3)
+           (SELECT productId FROM products WHERE lower(NAME) = 'jonagold apple'),
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE lower(NAME) = 'jonagold apple') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE lower(NAME) = 'jonagold apple') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT discountId FROM discounts WHERE discountPercentage = 100 AND DISCOUNTSTARTSFROMQUANTITY = 3),
+           'No warranty available',
+           TO_DATE('2024-04-25', 'YYYY-MM-DD')
        );
 
-INSERT INTO items (transactionId, productId, discountId)
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
 VALUES (
            (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'john@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-01', 'YYYY-MM-DD'))),
            (SELECT productId FROM products WHERE NAME = 'Fyffes Banana'),
-           (SELECT discountId FROM discounts WHERE discountPercentage = 75 AND DISCOUNTSTARTSFROMQUANTITY = 4)
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Fyffes Banana') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Fyffes Banana') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT discountId FROM discounts WHERE discountPercentage = 75 AND DISCOUNTSTARTSFROMQUANTITY = 4),
+           '5 days full warranty',
+           TO_DATE('2024-04-23', 'YYYY-MM-DD')
        );
 
-INSERT INTO items (transactionId, productId, discountId)
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
 VALUES (
            (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'john@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-01', 'YYYY-MM-DD'))),
            (SELECT productId FROM products WHERE NAME = 'pink lady Apple'),
-           NULL
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'pink lady Apple') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'pink lady Apple') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           '7 days full warranty',
+           TO_DATE('2024-04-19', 'YYYY-MM-DD')
        );
 
-INSERT INTO items (transactionId, productId, discountId)
+-- Jane's transactions
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
 VALUES (
            (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'jane@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-02', 'YYYY-MM-DD'))),
            (SELECT productId FROM products WHERE NAME = 'pink lady Apple'),
-           NULL
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'pink lady Apple') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'pink lady Apple') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           '7 days full warranty',
+           TO_DATE('2024-04-21', 'YYYY-MM-DD')
        );
 
-INSERT INTO items (transactionId, productId, discountId)
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
 VALUES (
            (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'jane@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-02', 'YYYY-MM-DD'))),
            (SELECT productId FROM products WHERE NAME = 'Actimel Milk'),
-           NULL
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Actimel Milk') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Actimel Milk') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           'No warranty available',
+           TO_DATE('2024-05-03', 'YYYY-MM-DD')
        );
 
-INSERT INTO items (transactionId, productId, discountId)
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
 VALUES (
            (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'jane@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-02', 'YYYY-MM-DD'))),
            (SELECT productId FROM products WHERE NAME = 'Actimel Milk'),
-           NULL
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Actimel Milk') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Actimel Milk') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           'No-fault warranty protection for accidental damage',
+           TO_DATE('2024-04-23', 'YYYY-MM-DD')
        );
 
-INSERT INTO items (transactionId, productId, discountId)
+-- Bob's transactions
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
 VALUES (
            (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'bob@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-03', 'YYYY-MM-DD'))),
            (SELECT productId FROM products WHERE NAME = 'Chicken Breast'),
-           NULL
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Chicken Breast') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Chicken Breast') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           'No warranty available',
+           TO_DATE('2024-04-24', 'YYYY-MM-DD')
        );
 
-
-INSERT INTO items (transactionId, productId, discountId)
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
 VALUES (
            (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'bob@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-03', 'YYYY-MM-DD'))),
            (SELECT productId FROM products WHERE NAME = 'Chicken Breast'),
-           NULL
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Chicken Breast') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Chicken Breast') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           'Warranty extends to original purchaser only',
+           TO_DATE('2024-04-25', 'YYYY-MM-DD')
        );
 
-INSERT INTO items (transactionId, productId, discountId)
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
 VALUES (
            (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'bob@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-03', 'YYYY-MM-DD'))),
            (SELECT productId FROM products WHERE NAME = 'Chicken Breast'),
-           NULL
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Chicken Breast') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Chicken Breast') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           'Warranty extends to original purchaser only',
+           TO_DATE('2024-04-28', 'YYYY-MM-DD')
        );
