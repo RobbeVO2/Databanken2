@@ -134,7 +134,7 @@
     <column id="COL37" populated="true" UUID="92f25b0e-f4d9-4f7d-b4ba-1ba3fa1bd4d3" autoIncrement="false" autoIncrementSequenceName="Discounts_percentage_seq" defaultValue="" name="percentage" nullable="1" physicalName="percentage" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="2" userDefinedTypeUUID="115245ce-612c-4d6a-b559-6dd903dd959a" >
      <remarks></remarks>
     </column>
-    <column id="COL38" populated="true" UUID="2635d21a-45ae-4524-b881-5476a046e0b2" autoIncrement="false" autoIncrementSequenceName="Discounts_amount_seq" defaultValue="" name="amount" nullable="1" physicalName="amount" precision="0" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="12" userDefinedTypeUUID="831ac2d4-0e65-47ec-a0b7-62b7f6b8760a" >
+    <column id="COL38" populated="true" UUID="2635d21a-45ae-4524-b881-5476a046e0b2" autoIncrement="false" autoIncrementSequenceName="Discounts_amount_seq" defaultValue="" name="amount" nullable="0" physicalName="amount" precision="2" referenceCount="1" scale="0" sourceDataTypeName="UserDefinedSQLType" type="2" userDefinedTypeUUID="115245ce-612c-4d6a-b559-6dd903dd959a" >
      <remarks></remarks>
     </column>
     </folder>
@@ -349,7 +349,7 @@
  <ddl-generator type="ca.sqlpower.architect.ddl.Oracle9PlusDDLGenerator" allow-connection="true"> </ddl-generator>
  <liquibase-settings useSeparateChangeSets="false" generateId="false" idStart="1"/>
  <create-kettle-job-settings filePath="" jobName="" schemaName="" kettleJoinType="0" savingToFile="true" />
- <play-pen zoom="1.0" viewportX="377" viewportY="90" relationship-style="rectilinear" names-displayLogicalNames="true" showPrimaryTag="true" showForeignTag="true" showAlternateTag="true" columnVisibility="ALL" relationshipLabelVisibility="true">
+ <play-pen zoom="1.0" viewportX="0" viewportY="59" relationship-style="rectilinear" names-displayLogicalNames="true" showPrimaryTag="true" showForeignTag="true" showAlternateTag="true" columnVisibility="ALL" relationshipLabelVisibility="true">
   <table-pane table-ref="TAB1" x="650" y="240" bgColor="0xbfd6ff" fgColor="0x000000" rounded="false" dashed="false"/>
   <table-pane table-ref="TAB18" x="649" y="561" bgColor="0xbfd6ff" fgColor="0x000000" rounded="false" dashed="false"/>
   <table-pane table-ref="TAB26" x="637" y="691" bgColor="0xbfd6ff" fgColor="0x000000" rounded="false" dashed="false"/>
