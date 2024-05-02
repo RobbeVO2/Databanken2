@@ -119,7 +119,6 @@ CREATE TABLE Items (
                        CONSTRAINT PK_ITEMS PRIMARY KEY (itemId)
 );
 
-
 ALTER TABLE DelhaizeShops ADD CONSTRAINT LOCATIONS_SHOPS_FK
     FOREIGN KEY (locationId)
         REFERENCES Locations (locationId)
@@ -173,3 +172,5 @@ ALTER TABLE Items ADD CONSTRAINT TRANSACTIONS_ITEMS_FK
         REFERENCES Transactions (transactionId)
             ON DELETE CASCADE
             ;
+
+
