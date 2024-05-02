@@ -1,0 +1,271 @@
+
+
+User
+PROCEDURE create_item(
+    p_customer_email IN CUSTOMERS.EMAIL%TYPE,
+    p_transaction_date IN TRANSACTIONS.TRANSACTIONID%TYPE,
+    p_product_name IN PRODUCTS.NAME%TYPE,
+    p_shop_name IN DELHAIZESHOPS.NAME%TYPE,
+    p_offers_start_date IN OFFERS.STARTDATE%TYPE,
+    p_discount_percentage IN DISCOUNTS.DISCOUNTPERCENTAGE%TYPE,
+    p_discount_start_quantity IN DISCOUNTS.DISCOUNTSTARTSFROMQUANTITY%TYPE,
+    p_waranty_info IN ITEMS.WARRANTYINFO%TYPE,
+    p_expiration_date IN ITEMS.EXPIRATIONDATE%TYPE
+)
+IS
+    v_transaction_id TRANSACTIONS.TRANSACTIONID%TYPE;
+    v_offer OFFERS%rowtype;
+    v_discount_id DISCOUNTS.DISCOUNTID%TYPE;
+BEGIN
+    v_transaction_id := lookup_transaction(p_customer_email, p_transaction_date);
+    v_offer := lookup_offer(p_product_name, p_shop_name, p_offers_start_date);
+    v_discount_id := lookup_discount(p_discount_percentage, p_discount_start_quantity);
+
+    INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
+    VALUES (v_transaction_id, v_offer.PRODUCTID, v_offer.SHOPID, v_offer.STARTDATE, v_discount_id, p_waranty_info, p_expiration_date);
+END;
+
+
+these are the shop names, offer start dates and product names of the offers:
+Super Indo Mampang,2024-03-19,Chiquita Bananas
+SHOP & GO DELHAIZE EU PARLIAMENT,2024-03-19,Jonagold Apple
+SHOP & GO DELHAIZE CENTRAAL STATION,2024-03-19,365 Essential skim milk
+PROXY INT DELHAIZE HAMILIUS,2024-03-19,Salmon Fillet with skin
+Mega Image Unirii,2024-03-19,Skyr Yogurt
+Super Indo Mampang,2024-03-19,pink lady Apple
+Super Indo Mampang,2024-03-19,Fyffes Banana
+Super Indo Mampang,2024-03-19,Actimel Milk
+Super Indo Mampang,2024-03-19,Chicken Breast
+
+this query:
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
+VALUES (
+           (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'john@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-01', 'YYYY-MM-DD'))),
+           (SELECT productId FROM products WHERE lower(NAME) = 'jonagold apple'),
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE lower(NAME) = 'jonagold apple') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE lower(NAME) = 'jonagold apple') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT discountId FROM discounts WHERE discountPercentage = 100 AND DISCOUNTSTARTSFROMQUANTITY = 3),
+           'No warranty available',
+           TO_DATE('2024-04-25', 'YYYY-MM-DD')
+       );
+
+translates to this function call:
+create_item('john@example.com', TO_DATE('2024-03-01', 'YYYY-MM-DD'), 'jonagold apple', 'SHOP & GO DELHAIZE EU PARLIAMENT', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 100, 3, 'No warranty available', TO_DATE('2024-04-25', 'YYYY-MM-DD'));
+
+translate this query to a function call:
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
+VALUES (
+           (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'john@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-01', 'YYYY-MM-DD'))),
+           (SELECT productId FROM products WHERE NAME = 'Fyffes Banana'),
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Fyffes Banana') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Fyffes Banana') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT discountId FROM discounts WHERE discountPercentage = 75 AND DISCOUNTSTARTSFROMQUANTITY = 4),
+           '5 days full warranty',
+           TO_DATE('2024-04-23', 'YYYY-MM-DD')
+       );
+ChatGPT
+Here's the equivalent function call for the provided query:
+
+sql
+Copy code
+create_item('john@example.com', TO_DATE('2024-03-01', 'YYYY-MM-DD'), 'Fyffes Banana', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 75, 4, '5 days full warranty', TO_DATE('2024-04-23', 'YYYY-MM-DD'));
+This function call will insert an item into the database with the specified parameters, based on the given query.
+
+User
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
+VALUES (
+           (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'john@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-01', 'YYYY-MM-DD'))),
+           (SELECT productId FROM products WHERE NAME = 'pink lady Apple'),
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'pink lady Apple') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'pink lady Apple') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           '7 days full warranty',
+           TO_DATE('2024-04-19', 'YYYY-MM-DD')
+       );
+
+-- Jane's transactions
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
+VALUES (
+           (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'jane@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-02', 'YYYY-MM-DD'))),
+           (SELECT productId FROM products WHERE NAME = 'pink lady Apple'),
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'pink lady Apple') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'pink lady Apple') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           '7 days full warranty',
+           TO_DATE('2024-04-21', 'YYYY-MM-DD')
+       );
+
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
+VALUES (
+           (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'jane@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-02', 'YYYY-MM-DD'))),
+           (SELECT productId FROM products WHERE NAME = 'Actimel Milk'),
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Actimel Milk') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Actimel Milk') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           'No warranty available',
+           TO_DATE('2024-05-03', 'YYYY-MM-DD')
+       );
+
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
+VALUES (
+           (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'jane@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-02', 'YYYY-MM-DD'))),
+           (SELECT productId FROM products WHERE NAME = 'Actimel Milk'),
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Actimel Milk') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Actimel Milk') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           'No-fault warranty protection for accidental damage',
+           TO_DATE('2024-04-23', 'YYYY-MM-DD')
+       );
+
+-- Bob's transactions
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
+VALUES (
+           (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'bob@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-03', 'YYYY-MM-DD'))),
+           (SELECT productId FROM products WHERE NAME = 'Chicken Breast'),
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Chicken Breast') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Chicken Breast') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           'No warranty available',
+           TO_DATE('2024-04-24', 'YYYY-MM-DD')
+       );
+
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
+VALUES (
+           (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'bob@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-03', 'YYYY-MM-DD'))),
+           (SELECT productId FROM products WHERE NAME = 'Chicken Breast'),
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Chicken Breast') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Chicken Breast') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           'Warranty extends to original purchaser only',
+           TO_DATE('2024-04-25', 'YYYY-MM-DD')
+       );
+
+INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
+VALUES (
+           (SELECT transactionId FROM transactions WHERE CUSTOMERID = (SELECT CUSTOMERID FROM CUSTOMERS WHERE EMAIL = 'bob@example.com' AND TRANSACTIONDATE = TO_DATE('2024-03-03', 'YYYY-MM-DD'))),
+           (SELECT productId FROM products WHERE NAME = 'Chicken Breast'),
+           (SELECT shopId FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Chicken Breast') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           (SELECT startDate FROM Offers WHERE productId = (SELECT productId FROM products WHERE NAME = 'Chicken Breast') AND startDate = (TO_DATE('2024-03-19', 'YYYY-MM-DD'))),
+           NULL,
+           'Warranty extends to original purchaser only',
+           TO_DATE('2024-04-28', 'YYYY-MM-DD')
+       );
+ChatGPT
+Here are the equivalent function calls for the provided SQL statements:
+
+For the first INSERT statement:
+
+sql
+Copy code
+create_item('john@example.com', TO_DATE('2024-03-01', 'YYYY-MM-DD'), 'pink lady Apple', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), NULL, '7 days full warranty', TO_DATE('2024-04-19', 'YYYY-MM-DD'));
+For Jane's transactions:
+
+sql
+Copy code
+-- First transaction
+create_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'pink lady Apple', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), NULL, '7 days full warranty', TO_DATE('2024-04-21', 'YYYY-MM-DD'));
+
+-- Second transaction
+create_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'Actimel Milk', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), NULL, 'No warranty available', TO_DATE('2024-05-03', 'YYYY-MM-DD'));
+
+-- Third transaction
+create_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'Actimel Milk', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), NULL, 'No-fault warranty protection for accidental damage', TO_DATE('2024-04-23', 'YYYY-MM-DD'));
+For Bob's transactions:
+
+sql
+Copy code
+-- First transaction
+create_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), NULL, 'No warranty available', TO_DATE('2024-04-24', 'YYYY-MM-DD'));
+
+-- Second transaction
+create_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), NULL, 'Warranty extends to original purchaser only', TO_DATE('2024-04-25', 'YYYY-MM-DD'));
+
+-- Third transaction
+create_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), NULL, 'Warranty extends to original purchaser only', TO_DATE('2024-04-28', 'YYYY-MM-DD'));
+These function calls will insert items into the database with the specified parameters, based on the given SQL statements.
+
+User
+if the discount is null, you can use 0,0 or pick some of the values from this table, feel free to add any variations. Replace the NULL parameters with two numbers, so that they match with the function's parameters. You can retain the rest of the data. 
+
+discountId, discountPercentage, discountStartsFromQunatity, discountIsRepeatable
+26,100,3,Y
+27,75,4,N
+28,30,2,Y
+29,20,2,Y
+30,50,3,N
+
+Remember to use the discountPercentage and discountStartsFromQuantity from the csv, so that it matches the function's input parameters.
+
+4 / 4
+
+ChatGPT
+Sure, I'll replace the NULL parameters with two numbers that correspond to the discountPercentage and discountStartsFromQuantity from the provided table. Here's the updated version of the queries:
+
+For the first INSERT statement:
+
+sql
+Copy code
+-- Using discountId 26 for 100% discount and 3 for quantity
+create_item('john@example.com', TO_DATE('2024-03-01', 'YYYY-MM-DD'), 'pink lady Apple', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 26, '7 days full warranty', TO_DATE('2024-04-19', 'YYYY-MM-DD'));
+For Jane's transactions:
+
+sql
+Copy code
+-- First transaction, using discountId 27 for 75% discount and 4 for quantity
+create_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'pink lady Apple', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 27, '7 days full warranty', TO_DATE('2024-04-21', 'YYYY-MM-DD'));
+
+-- Second transaction, using discountId 28 for 30% discount and 2 for quantity
+create_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'Actimel Milk', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 28, 'No warranty available', TO_DATE('2024-05-03', 'YYYY-MM-DD'));
+
+-- Third transaction, using discountId 28 for 30% discount and 2 for quantity
+create_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'Actimel Milk', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 28, 'No-fault warranty protection for accidental damage', TO_DATE('2024-04-23', 'YYYY-MM-DD'));
+For Bob's transactions:
+
+sql
+Copy code
+-- First transaction, using discountId 26 for 100% discount and 3 for quantity
+create_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 26, 'No warranty available', TO_DATE('2024-04-24', 'YYYY-MM-DD'));
+
+-- Second transaction, using discountId 28 for 30% discount and 2 for quantity
+create_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 28, 'Warranty extends to original purchaser only', TO_DATE('2024-04-25', 'YYYY-MM-DD'));
+
+-- Third transaction, using discountId 28 for 30% discount and 2 for quantity
+create_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 28, 'Warranty extends to original purchaser only', TO_DATE('2024-04-28', 'YYYY-MM-DD'));
+These function calls now include specific discountId values based on the provided table, matching the discountPercentage and discountStartsFromQuantity parameters.
+
+User
+you passed the id of the discounts. The percentage and starting quantities are in the second and third row of the csv.
+ChatGPT
+Apologies for the oversight. Let me correct that. Here are the updated function calls using the correct discountPercentage and discountStartsFromQuantity values from the second and third rows of the CSV:
+
+For the first INSERT statement:
+
+sql
+Copy code
+-- Using discountId 26 for 100% discount and 3 for quantity
+create_item('john@example.com', TO_DATE('2024-03-01', 'YYYY-MM-DD'), 'pink lady Apple', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 100, 3, '7 days full warranty', TO_DATE('2024-04-19', 'YYYY-MM-DD'));
+For Jane's transactions:
+
+sql
+Copy code
+-- First transaction, using discountId 27 for 75% discount and 4 for quantity
+create_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'pink lady Apple', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 75, 4, '7 days full warranty', TO_DATE('2024-04-21', 'YYYY-MM-DD'));
+
+-- Second transaction, using discountId 28 for 30% discount and 2 for quantity
+create_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'Actimel Milk', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 30, 2, 'No warranty available', TO_DATE('2024-05-03', 'YYYY-MM-DD'));
+
+-- Third transaction, using discountId 30 for 50% discount and 3 for quantity
+create_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'Actimel Milk', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 50, 3, 'No-fault warranty protection for accidental damage', TO_DATE('2024-04-23', 'YYYY-MM-DD'));
+For Bob's transactions:
+
+sql
+Copy code
+-- First transaction, using discountId 26 for 100% discount and 3 for quantity
+create_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 100, 3, 'No warranty available', TO_DATE('2024-04-24', 'YYYY-MM-DD'));
+
+-- Second transaction, using discountId 30 for 50% discount and 3 for quantity
+create_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 50, 3, 'Warranty extends to original purchaser only', TO_DATE('2024-04-25', 'YYYY-MM-DD'));
+
+-- Third transaction, using discountId 30 for 50% discount and 3 for quantity
+create_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 50, 3, 'Warranty extends to original purchaser only', TO_DATE('2024-04-28', 'YYYY-MM-DD'));
+These function calls now correctly use the discountPercentage and discountStartsFromQuantity values from the second and third rows of the CSV.

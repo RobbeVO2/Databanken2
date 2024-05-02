@@ -27,10 +27,10 @@ Queries
 ![s1_shop_offer_promo_product.png](screenshots%2Fs1_shop_offer_promo_product.png)
 
     S2 @query 1: Customer (X) - Location - Transaction (Y) - Item (Z)
-![s2_customer_location_transaction_item.png](screenshots%2Fs2_customer_location_transaction_item.png)
+![q1_nieuw.png](screenshots%2Fs2%2Fq1_nieuw.png)
 
     S2 @query 2: Customer (X) - Transaction (Y) - Item (Z) - Discount (W)
-![s2_customer_transaction_item_discount.png](screenshots%2Fs2_customer_transaction_item_discount.png)
+![q2_nieuw.png](screenshots%2Fs2%2Fq2_nieuw.png)
 
 Bewijs Domeinen - constraints M2
 --- 

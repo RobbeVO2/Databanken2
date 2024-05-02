@@ -115,7 +115,7 @@ CREATE TABLE Items (
                        startDate DATE NOT NULL,
                        discountId INTEGER,
                        expirationDate DATE,
-                       warrantyInfo VARCHAR(50),
+                       warrantyInfo VARCHAR(255),
                        CONSTRAINT PK_ITEMS PRIMARY KEY (itemId)
 );
 
@@ -123,44 +123,53 @@ CREATE TABLE Items (
 ALTER TABLE DelhaizeShops ADD CONSTRAINT LOCATIONS_SHOPS_FK
     FOREIGN KEY (locationId)
         REFERENCES Locations (locationId)
-            NOT DEFERRABLE;
+            ON DELETE CASCADE
+            ;
 
 ALTER TABLE Customers ADD CONSTRAINT LOCATIONS_CUSTOMERS_FK
     FOREIGN KEY (locationId)
         REFERENCES Locations (locationId)
-            NOT DEFERRABLE;
+            ON DELETE CASCADE
+            ;
 
 ALTER TABLE Offers ADD CONSTRAINT PRODUCTS_OFFERS_FK
     FOREIGN KEY (productId)
         REFERENCES Products (productId)
-            NOT DEFERRABLE;
+            ON DELETE CASCADE
+            ;
 
 ALTER TABLE Items ADD CONSTRAINT OFFERS_ITEMS_FK
     FOREIGN KEY (productId, shopId, startDate)
         REFERENCES Offers (productId, shopId, startDate)
-            NOT DEFERRABLE;
+            ON DELETE CASCADE
+            ;
 
 ALTER TABLE Offers ADD CONSTRAINT SHOPS_OFFERS_FK
     FOREIGN KEY (shopId)
         REFERENCES DelhaizeShops (shopId)
-            NOT DEFERRABLE;
+            ON DELETE CASCADE
+            ;
 
 ALTER TABLE Offers ADD CONSTRAINT PROMO_OFFERS_FK
     FOREIGN KEY (promoId)
         REFERENCES Promos (promoId)
-            NOT DEFERRABLE;
+            ON DELETE CASCADE
+            ;
 
 ALTER TABLE Items ADD CONSTRAINT DISCOUNTS_ITEMS_FK
     FOREIGN KEY (discountId)
         REFERENCES Discounts (discountId)
-            NOT DEFERRABLE;
+            ON DELETE CASCADE
+            ;
 
 ALTER TABLE Transactions ADD CONSTRAINT CUSTOMERS_TRANSACTIONS_FK
     FOREIGN KEY (customerId)
         REFERENCES Customers (customerId)
-            NOT DEFERRABLE;
+            ON DELETE CASCADE
+            ;
 
 ALTER TABLE Items ADD CONSTRAINT TRANSACTIONS_ITEMS_FK
     FOREIGN KEY (transactionId)
         REFERENCES Transactions (transactionId)
-            NOT DEFERRABLE;
+            ON DELETE CASCADE
+            ;

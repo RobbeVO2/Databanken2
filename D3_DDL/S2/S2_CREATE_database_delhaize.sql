@@ -1,12 +1,9 @@
-DROP TABLE Items;
-DROP TABLE Transactions;
 DROP TABLE Customers;
-DROP TABLE Products;
+DROP TABLE Transactions;
+DROP TABLE Items;
 DROP TABLE Locations;
 DROP TABLE Discounts;
-
-
-
+DROP TABLE Products;
 
 CREATE TABLE Products (
                           productId INTEGER GENERATED ALWAYS AS IDENTITY,
@@ -82,24 +79,29 @@ CREATE TABLE Items (
 ALTER TABLE Items ADD CONSTRAINT PRODUCTS_ITEMS_FK
     FOREIGN KEY (productId)
         REFERENCES Products (productId)
+        ON DELETE CASCADE
         NOT DEFERRABLE;
 
 ALTER TABLE Items ADD CONSTRAINT DISCOUNTS_ITEMS_FK
     FOREIGN KEY (discountId)
         REFERENCES Discounts (discountId)
-        NOT DEFERRABLE;
+            ON DELETE CASCADE
+            NOT DEFERRABLE;
 
 ALTER TABLE Customers ADD CONSTRAINT LOCATIONS_CustomerEN_FK
     FOREIGN KEY (locationId)
         REFERENCES Locations (locationId)
-        NOT DEFERRABLE;
+            ON DELETE CASCADE
+            NOT DEFERRABLE;
 
 ALTER TABLE Transactions ADD CONSTRAINT CustomerEN_TRANSACTIONS_FK
     FOREIGN KEY (CustomerId)
         REFERENCES Customers (CustomerId)
-        NOT DEFERRABLE;
+            ON DELETE CASCADE
+            NOT DEFERRABLE;
 
 ALTER TABLE Items ADD CONSTRAINT TRANSACTIONS_ITEMS_FK
     FOREIGN KEY (transactionId)
         REFERENCES Transactions (transactionId)
-        NOT DEFERRABLE;
+            ON DELETE CASCADE
+            NOT DEFERRABLE;
