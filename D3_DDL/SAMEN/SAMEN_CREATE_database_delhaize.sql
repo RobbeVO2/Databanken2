@@ -38,7 +38,7 @@ COMMENT ON COLUMN Products.productionPrice IS 'in euro''s';
 CREATE TABLE DelhaizeShops (
                         shopId INTEGER GENERATED ALWAYS AS IDENTITY,
                         locationId INTEGER NOT NULL,
-                        name VARCHAR2(40) NOT NULL,
+                        name VARCHAR2(60) NOT NULL,
                         phoneNumber VARCHAR2(15),
                         facebook VARCHAR2(80),
                         CONSTRAINT PK_DELHAIZE_SHOPS PRIMARY KEY (shopId),

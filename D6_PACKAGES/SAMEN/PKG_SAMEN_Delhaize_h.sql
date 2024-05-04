@@ -28,7 +28,7 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
 
     TYPE t_shop_rec IS RECORD (
                                   locationId INTEGER,
-                                  name VARCHAR2(40),
+                                  name VARCHAR2(60),
                                   phoneNumber VARCHAR2(15),
                                   facebook VARCHAR2(80)
                               );
@@ -62,6 +62,7 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
 
     -- Add Functions
     PROCEDURE add_discounts(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER);
-    PROCEDURE add_locations(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER);
+    --PROCEDURE add_locations(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER); -- Optioneel: niet apart gebruiken
+    PROCEDURE add_stores(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 100000);
 
 END;

@@ -137,10 +137,10 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     RETURN T_SHOP_REC IS
         v_shop T_SHOP_REC;
     BEGIN
-        v_shop.LOCATIONID = p_location.LOCATIONID;
-        v_shop.PHONENUMBER = random_phone_number();
-        v_shop.NAME = random_delhaize_name(p_location.CITY);
-        v_shop.FACEBOOK = random_facebook_link(p_location.CITY);
+        v_shop.LOCATIONID := p_location.LOCATIONID;
+        v_shop.PHONENUMBER := random_phone_number();
+        v_shop.NAME := random_delhaize_name(p_location.CITY);
+        v_shop.FACEBOOK := random_facebook_link(p_location.CITY);
         return v_shop;
     END;
 
@@ -187,19 +187,10 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
             RETURNING DISCOUNTID BULK COLLECT INTO v_discount_id_buffer;
     end;
 
-        PROCEDURE add_shop_batch_with_locations(
-            p_amount IN PLS_INTEGER,
-            p_shop_pre_allocated_buffer IN OUT T_SHOP_LIST,
-            p_location_pre_allocated_buffer IN OUT T_LOCATION_LIST
-        ) IS
-        BEGIN
-
-        END;
-
     PROCEDURE add_location_batch(
         p_amount IN PLS_INTEGER,
         p_location_pre_allocated_buffer IN OUT T_LOCATION_LIST,
-        p_id_buffer IN OUT T_INT_LIST
+        p_id_buffer IN OUT T_LOCATION_BASIC_LIST
         )
     IS
     BEGIN
@@ -216,7 +207,31 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
                     p_location_pre_allocated_buffer(i).COUNTRY,
                     p_location_pre_allocated_buffer(i).BOXNR
                    )
-                RETURNING LOCATIONID BULK COLLECT INTO p_id_buffer;
+                RETURNING LOCATIONID,CITY BULK COLLECT INTO p_id_buffer;
+    END;
+
+
+    PROCEDURE add_shop_batch_with_locations(
+        p_amount IN PLS_INTEGER,
+        p_shop_pre_allocated_buffer IN OUT T_SHOP_LIST,
+        p_location_pre_allocated_buffer IN OUT T_LOCATION_LIST,
+        p_location_data_buffer IN OUT T_LOCATION_BASIC_LIST
+    ) IS
+    BEGIN
+        add_location_batch(p_amount, p_location_pre_allocated_buffer, p_location_data_buffer);
+
+        FOR i IN 1..p_amount LOOP
+                p_shop_pre_allocated_buffer(i) := random_shop(p_location_data_buffer(i));
+            end loop;
+        FORALL i IN 1..p_amount
+            INSERT INTO DELHAIZESHOPS (LOCATIONID, NAME, PHONENUMBER, FACEBOOK)
+            VALUES (
+                       p_shop_pre_allocated_buffer(i).LOCATIONID,
+                       p_shop_pre_allocated_buffer(i).NAME,
+                       p_shop_pre_allocated_buffer(i).PHONENUMBER,
+                       p_shop_pre_allocated_buffer(i).FACEBOOK
+                   );
+
     END;
 
     -- =============================
@@ -239,9 +254,12 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         add_discount_batch(v_amount_left, v_discount_pre_allocated_buffer, v_id_list);
     end;
 
+
+    -- Niet gebruiken: automatisch bij stores en customers
+    /*
+
     PROCEDURE add_locations(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER)
         IS
-
         v_location_pre_allocated_buffer t_location_list := t_location_list();
         v_amount_of_full_cycles PLS_INTEGER := TRUNC(p_amount / p_batch_size);
         v_amount_left PLS_INTEGER := MOD(p_amount, p_batch_size);
@@ -255,6 +273,26 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         end loop;
         add_location_batch(v_amount_left, v_location_pre_allocated_buffer, v_id_list);
     END;
+    */
+
+    PROCEDURE add_stores(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 100000)
+    IS
+        v_shop_buffer T_SHOP_LIST := T_SHOP_LIST();
+        v_location_buffer T_LOCATION_LIST := T_LOCATION_LIST();
+        v_location_data_buffer T_LOCATION_BASIC_LIST := T_LOCATION_BASIC_LIST();
+        v_amount_of_full_cycles PLS_INTEGER := TRUNC(p_amount / p_batch_size);
+        v_amount_left PLS_INTEGER := MOD(p_amount, p_batch_size);
+    BEGIN
+        v_shop_buffer.extend(p_batch_size);
+        v_location_buffer.extend(p_batch_size);
+        v_location_data_buffer.extend(p_batch_size);
+
+        FOR i in 1..v_amount_of_full_cycles LOOP
+            add_shop_batch_with_locations(p_batch_size, v_shop_buffer, v_location_buffer, v_location_data_buffer);
+        end loop;
+        add_shop_batch_with_locations(v_amount_left, v_shop_buffer, v_location_buffer, v_location_data_buffer);
+    END;
+
 
 END;
 
@@ -286,7 +324,14 @@ END;
 
 BEGIN
     PKG_S2_DELHAIZE.EMPTY_TABLES();
-    DELETE FROM LOCATIONS;
+
+    EXECUTE IMMEDIATE 'ALTER TABLE DELHAIZESHOPS DISABLE CONSTRAINT LOCATIONS_SHOPS_FK';
+
+    EXECUTE IMMEDIATE 'TRUNCATE TABLE LOCATIONS';
+    EXECUTE IMMEDIATE 'TRUNCATE TABLE DELHAIZESHOPS';
+
+    EXECUTE IMMEDIATE 'ALTER TABLE DELHAIZESHOPS ENABLE CONSTRAINT LOCATIONS_SHOPS_FK';
+
 end;
 DECLARE
 BEGIN
@@ -295,14 +340,14 @@ BEGIN
     END LOOP;
         --PKG_SAMEN_DELHAIZE.ADD_DISCOUNTS(300000, 100000);
         --PKG_SAMEN_DELHAIZE.ADD_LOCATIONS(300000, 100000);
+    PKG_SAMEN_DELHAIZE.ADD_STORES(10000);
 end;
 
 SELECT COUNT(*) FROM DISCOUNTS;
 
-SELECT * FROM DISCOUNTS FETCH FIRST 100 ROWS ONLY;
+SELECT * FROM DELHAIZESHOPS S
+         JOIN LOCATIONS L ON L.LOCATIONID = S.LOCATIONID
+         FETCH FIRST 100 ROWS ONLY;
 
-SELECT object_name, object_type
-FROM DBA_OBJECTS
-WHERE status = 'INVALID'
-  AND owner = 'PROJECT';
+
 
