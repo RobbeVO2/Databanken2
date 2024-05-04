@@ -9,6 +9,38 @@ BEGIN
     DELETE FROM DISCOUNTS;
     DBMS_OUTPUT.PUT_LINE('Emptied all S2 tables');
 END EMPTY_TABLES;
+
+-- == LOOKUP ROBBE (Later verwijderen) == --
+
+FUNCTION lookup_delhaizeshop(
+    p_name DELHAIZESHOPS.NAME%TYPE
+) RETURN DELHAIZESHOPS.SHOPID%TYPE
+    IS
+    v_id DELHAIZESHOPS.SHOPID%TYPE;
+BEGIN
+    SELECT SHOPID
+    INTO v_id
+    FROM DELHAIZESHOPS
+    WHERE lower(NAME) = lower(p_name);
+
+    RETURN v_id;
+END lookup_delhaizeshop;
+
+FUNCTION lookup_product(
+    p_name PRODUCTS.NAME%TYPE
+)
+    RETURN PRODUCTS.PRODUCTID%TYPE
+    IS
+    v_id PRODUCTS.PRODUCTID%TYPE;
+BEGIN
+    SELECT PRODUCTID
+    INTO v_id
+    FROM PRODUCTS
+    WHERE lower(NAME) = lower(p_name);
+
+    RETURN v_id;
+END lookup_product;
+
 -- == LOOKUP THORSTEN == --
 
 -- Slow but generic lookup
@@ -54,6 +86,24 @@ BEGIN
     WHERE CUSTOMERID=v_customer_id AND TRANSACTIONDATE=p_date;
 
     RETURN v_transaction_id;
+END;
+
+FUNCTION lookup_offer (
+    p_product_name IN PRODUCTS.NAME%TYPE,
+    p_shop_name IN DELHAIZESHOPS.NAME%TYPE,
+    p_start_date IN OFFERS.STARTDATE%TYPE
+) RETURN OFFERS%rowtype
+    IS
+    v_offer OFFERS%rowtype;
+BEGIN
+    SELECT O.*
+    INTO v_offer
+    FROM OFFERS O
+             JOIN DELHAIZESHOPS D on D.SHOPID = O.SHOPID
+             JOIN PRODUCTS P ON P.PRODUCTID=O.PRODUCTID
+    WHERE lower(P.NAME)=lower(p_product_name) AND lower(D.NAME)=lower(p_shop_name) AND O.STARTDATE=p_start_date;
+
+    RETURN v_offer;
 END;
 
 FUNCTION lookup_location(
@@ -108,17 +158,15 @@ PROCEDURE add_item(
 )
     IS
     v_transaction_id TRANSACTIONS.TRANSACTIONID%TYPE;
+    v_offer OFFERS%rowtype;
     v_discount_id DISCOUNTS.DISCOUNTID%TYPE;
-    v_shop_id DELHAIZESHOPS.SHOPID%TYPE;
-    v_product_id PRODUCTS.PRODUCTID%TYPE;
 BEGIN
     v_transaction_id := lookup_transaction(p_customer_email, p_transaction_date);
-    v_shop_id := PKG_S1_DELHAIZE.LOOKUP_DELHAIZESHOP(p_shop_name);
-    v_product_id := PKG_S1_DELHAIZE.LOOKUP_PRODUCT(p_product_name);
+    v_offer := lookup_offer(p_product_name, p_shop_name, p_offers_start_date);
     v_discount_id := lookup_discount(p_discount_percentage, p_discount_start_quantity);
 
     INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
-    VALUES (v_transaction_id, v_product_id, v_shop_id, p_offers_start_date, v_discount_id, p_warranty_info, p_expiration_date);
+    VALUES (v_transaction_id, v_offer.PRODUCTID, v_offer.SHOPID, v_offer.STARTDATE, v_discount_id, p_warranty_info, p_expiration_date);
 END;
 
 PROCEDURE add_transaction(
