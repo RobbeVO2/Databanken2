@@ -209,6 +209,23 @@ BEGIN
 END;
 
 
+<<<<<<< HEAD
+=======
+    PROCEDURE fill_customers
+    IS
+    BEGIN
+        add_customer('john@example.com', 100, 'Password1', 'Mr', 'John', 'Doe', '123456789',
+                     TO_DATE('1990-05-15', 'YYYY-MM-DD'), 'Y', 'Y', 'USA', 'Townsville', 'Main St', '123');
+        add_customer('jane@example.com', 150, 'Password2', 'Mrs', 'Jane', 'Smith', '987654321',
+                     TO_DATE('1985-10-20', 'YYYY-MM-DD'), 'Y', 'Y', 'Canada', 'Villageburg', 'Maple Ave', '456');
+        add_customer('bob@example.com', 75, 'Password3', 'Dr', 'Bob', 'Johnson', NULL,
+                     TO_DATE('1975-08-10', 'YYYY-MM-DD'), 'N', 'Y', 'UK', 'Cityville', 'Oak St', '789');
+        add_customer('alice@example.com', 200, 'Password4', 'Mrs', 'Alice', 'Williams', '555111222',
+                     TO_DATE('1982-03-25', 'YYYY-MM-DD'), 'Y', 'Y', 'Australia', 'Sunnytown', 'Palm St', '321');
+        add_customer('sam@example.com', 50, 'Password5', 'Mr', 'Sam', 'Brown', '333444555',
+                     TO_DATE('1995-12-03', 'YYYY-MM-DD'), 'Y', 'N', 'USA', 'Forestville', 'Cedar Rd', '654');
+    END;
+>>>>>>> ac578f633b7295c12fef68338f3f7f10ad8274c4
 
 PROCEDURE fill_customers
 IS
@@ -309,4 +326,3 @@ SELECT * FROM PRODUCTS;
 SELECT * FROM PROMOS;
 
  */
-
