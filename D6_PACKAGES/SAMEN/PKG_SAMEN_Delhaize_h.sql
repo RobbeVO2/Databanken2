@@ -79,7 +79,7 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
                                 title VARCHAR2(10),
                                 firstName VARCHAR2(12),
                                 lastName VARCHAR2(20),
-                                phoneNumber VARCHAR2(12),
+                                phoneNumber VARCHAR2(15),
                                 birthDate DATE,
                                 telValidated CHAR(1),
                                 emailValidated CHAR(1),
@@ -120,7 +120,7 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
     FUNCTION random_bool(p_percentage_true IN PLS_INTEGER) RETURN BOOLEAN;
     FUNCTION random_double(p_min IN NUMBER, p_max IN NUMBER) RETURN NUMBER;
     FUNCTION random_string_from_list(p_string_list IN t_string_list) RETURN VARCHAR2;
-    FUNCTION random_date( p_start_date IN DATE, p_period_in_days IN PLS_INTEGER) RETURN DATE;
+    FUNCTION random_date_after(p_start_date IN DATE, p_min_days_after IN PLS_INTEGER, p_max_days_after IN PLS_INTEGER) RETURN DATE;
     FUNCTION random_capital_letter(p_last_letter CHAR DEFAULT 'Z') RETURN CHAR;
     FUNCTION random_int_from_list(p_int_list IN T_INT_LIST) RETURN PLS_INTEGER;
     FUNCTION random_date_between_years(startYear IN PLS_INTEGER, endYear IN PLS_INTEGER) RETURN DATE;
@@ -139,6 +139,9 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
     FUNCTION random_product RETURN t_product_rec;
     FUNCTION random_promo RETURN T_PROMO_REC;
     FUNCTION random_offer(p_shop_id_list IN T_INT_LIST, p_product_id_list IN T_INT_LIST, p_promo_id_list T_INT_LIST) RETURN T_OFFER_REC;
+    FUNCTION random_customer(p_location_id IN PLS_INTEGER) RETURN T_CUSTOMER_REC;
+    FUNCTION random_transaction(p_customer_id IN PLS_INTEGER, p_customer_birth_date IN DATE) RETURN T_TRANSACTION_REC;
+    FUNCTION random_item(p_transaction_id IN PLS_INTEGER, p_offer_basic_list IN T_OFFER_BASIC_LIST, p_discount_list IN T_INT_LIST) RETURN T_ITEM_REC;
 
     -- Batch Generation Inserts
     PROCEDURE add_discount_batch(p_amount IN PLS_INTEGER, v_discount_pre_allocated_buffer IN OUT t_discount_list);
@@ -150,6 +153,7 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
     --PROCEDURE add_locations(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER); -- Optioneel: niet apart gebruiken
 
     -- Bewijzen
-    PROCEDURE ADD_S1_ALL(p_amount_abc IN PLS_INTEGER, p_amount_offers IN PLS_INTEGER);
+    PROCEDURE ADD_S1_ALL(p_amount_stores IN PLS_INTEGER, p_amount_products IN PLS_INTEGER, p_amount_promos IN PLS_INTEGER, p_amount_offers IN PLS_INTEGER);
+    PROCEDURE ADD_S2_ALL(p_customers IN PLS_INTEGER, p_transactions_per_customer IN PLS_INTEGER, p_items_per_transaction IN PLS_INTEGER);
 
 END;

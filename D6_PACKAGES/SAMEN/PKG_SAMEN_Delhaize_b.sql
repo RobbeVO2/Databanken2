@@ -58,25 +58,25 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     -- =============================
 
     FUNCTION random_integer( p_min IN PLS_INTEGER, p_max IN PLS_INTEGER)
-    RETURN PLS_INTEGER IS
+        RETURN PLS_INTEGER IS
     BEGIN
         RETURN p_min + DBMS_RANDOM.VALUE * (p_max - p_min);
     END;
 
     FUNCTION random_capital_letter(p_last_letter CHAR DEFAULT 'Z')
-    RETURN CHAR IS
+        RETURN CHAR IS
     BEGIN
         return CHR(random_integer(65,ASCII(p_last_letter)));
     END;
 
     FUNCTION random_bool(p_percentage_true IN PLS_INTEGER)
-    RETURN BOOLEAN IS
+        RETURN BOOLEAN IS
     BEGIN
         return random_integer(1,100) < p_percentage_true;
     END;
 
     FUNCTION random_bool_char(p_percentage_true IN PLS_INTEGER)
-    RETURN CHAR IS
+        RETURN CHAR IS
     BEGIN
         IF random_bool(p_percentage_true) THEN return 'Y';
         END IF;
@@ -84,13 +84,13 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     END;
 
     FUNCTION random_double(p_min IN NUMBER, p_max IN NUMBER)
-    RETURN NUMBER IS
+        RETURN NUMBER IS
     BEGIN
         return p_min + DBMS_RANDOM.VALUE * (p_max - p_min);
     END;
 
     FUNCTION random_string_from_list(p_string_list IN t_string_list)
-    RETURN VARCHAR2 IS
+        RETURN VARCHAR2 IS
         v_random_index PLS_INTEGER;
     BEGIN
         v_random_index := random_integer(1, p_string_list.COUNT);
@@ -98,18 +98,18 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     END;
 
     FUNCTION random_int_from_list(p_int_list IN T_INT_LIST)
-    RETURN PLS_INTEGER IS
+        RETURN PLS_INTEGER IS
         v_random_index PLS_INTEGER;
     BEGIN
         v_random_index := random_integer(1, p_int_list.COUNT);
         return p_int_list(v_random_index);
     end;
 
-    FUNCTION random_date( p_start_date IN DATE, p_period_in_days IN PLS_INTEGER)
-    RETURN DATE IS
+    FUNCTION random_date_after(p_start_date IN DATE, p_min_days_after IN PLS_INTEGER, p_max_days_after IN PLS_INTEGER)
+        RETURN DATE IS
         v_random_days PLS_INTEGER;
     BEGIN
-        v_random_days := random_integer(1, p_period_in_days);
+        v_random_days := random_integer(p_min_days_after, p_max_days_after);
         RETURN p_start_date + v_random_days;
     END;
 
@@ -118,7 +118,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_start_date DATE := TO_DATE(startYear || '-01-01', 'YYYY-MM-DD');
         v_days_in_range PLS_INTEGER := 365 * (endYear - startYear);
     BEGIN
-        return random_date(v_start_date, v_days_in_range);
+        return random_date_after(v_start_date, 0, v_days_in_range);
     END;
 
 
@@ -129,7 +129,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
 
 
     FUNCTION random_warranty
-    RETURN VARCHAR2 IS
+        RETURN VARCHAR2 IS
         v_warranty_days PLS_INTEGER;
         v_type_options T_STRING_LIST := T_STRING_LIST('Limited ', 'Comprehensive ', 'Extended ', 'Basic ', 'Full ');
         v_description_options T_STRING_LIST := T_STRING_LIST('Warranty ', 'Guarantee ', 'Coverage ', 'Service Plan ', 'Protection Plan ');
@@ -145,9 +145,9 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     FUNCTION random_phone_number RETURN VARCHAR2 IS
     BEGIN
         RETURN '+324'
-                   || TO_CHAR(random_integer(50, 99), '00')
-                   || TO_CHAR(random_integer(0, 99), '00')
-                   || TO_CHAR(random_integer(0, 99), '00');
+            || TO_CHAR(random_integer(50, 99), '00')
+            || TO_CHAR(random_integer(0, 99), '00')
+            || TO_CHAR(random_integer(0, 99), '00');
     END random_phone_number;
 
     FUNCTION random_facebook_link(p_name IN VARCHAR2) RETURN VARCHAR2 IS
@@ -162,7 +162,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         return random_string_from_list(c_store_prefix) || ' ' || p_town_name || ' ' || random_string_from_list(c_store_suffix);
     END;
 
-        --PROCEDURE random_locations_batch(p_batch_size IN PLS_INTEGER, p_location_list IN OUT T_LOCATION_LIST, )
+    --PROCEDURE random_locations_batch(p_batch_size IN PLS_INTEGER, p_location_list IN OUT T_LOCATION_LIST, )
 
 
 
@@ -171,8 +171,53 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     -- == Single Random Rows ==
     -- =============================
 
+    FUNCTION random_customer(p_location_id IN PLS_INTEGER)
+    RETURN T_CUSTOMER_REC IS
+        v_customer T_CUSTOMER_REC;
+    BEGIN
+        v_customer.LOCATIONID := p_location_id;
+        v_customer.PHONENUMBER := random_phone_number();
+        v_customer.FIRSTNAME := 'John';
+        v_customer.LASTNAME := 'Sample';
+        v_customer.PASSWORD := 'sample12345';
+        v_customer.EMAIL := 'john.sample@example.com';
+        v_customer.BIRTHDATE := random_date_between_years(1950, 2010);
+        v_customer.TITLE := 'Dr';
+        v_customer.CUSTOMERPOINTS := random_integer(0, 300);
+        v_customer.EMAILVALIDATED := random_bool_char(90);
+        v_customer.TELVALIDATED := random_bool_char(90);
+        return v_customer;
+    END;
+
+    FUNCTION random_transaction(p_customer_id IN PLS_INTEGER, p_customer_birth_date IN DATE)
+    RETURN T_TRANSACTION_REC IS
+        v_transaction T_TRANSACTION_REC;
+    BEGIN
+        v_transaction.TRANSACTIONDATE := random_date_after(p_customer_birth_date, 365 * 14, 365 * 80);
+        v_transaction.CUSTOMERID := p_customer_id;
+        return v_transaction;
+    END;
+
+    FUNCTION random_item(p_transaction_id IN PLS_INTEGER, p_offer_basic_list IN T_OFFER_BASIC_LIST, p_discount_list IN T_INT_LIST)
+    RETURN T_ITEM_REC IS
+        v_item T_ITEM_REC;
+        v_offer T_OFFER_BASIC_INFO;
+        v_offer_index PLS_INTEGER;
+    BEGIN
+        v_offer_index := random_integer(1, p_offer_basic_list.COUNT);
+        v_offer := p_offer_basic_list(v_offer_index);
+        v_item.PRODUCTID := v_offer.PRODUCTID;
+        v_item.STARTDATE := v_offer.STARTDATE;
+        v_item.SHOPID := v_offer.SHOPID;
+        v_item.DISCOUNTID := p_discount_list(random_integer(1, p_discount_list.COUNT));
+        v_item.TRANSACTIONID := p_transaction_id;
+        v_item.EXPIRATIONDATE := random_date_after(v_offer.STARTDATE, 100, 150);
+        v_item.WARRANTYINFO := random_warranty();
+        return v_item;
+    END;
+
     FUNCTION random_product
-    RETURN t_product_rec IS
+        RETURN t_product_rec IS
         v_product T_PRODUCT_REC;
     BEGIN
         v_product.NAME :='Product ' || random_integer(0, 1000000000);
@@ -186,7 +231,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     END;
 
     FUNCTION random_promo
-    RETURN T_PROMO_REC IS
+        RETURN T_PROMO_REC IS
         v_promo T_PROMO_REC;
     BEGIN
         v_promo.CONDITION := 'Lorem Ipsum';
@@ -196,7 +241,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     END;
 
     FUNCTION random_offer(p_shop_id_list IN T_INT_LIST, p_product_id_list IN T_INT_LIST, p_promo_id_list T_INT_LIST)
-    RETURN T_OFFER_REC IS
+        RETURN T_OFFER_REC IS
         v_offer T_OFFER_REC;
         v_date DATE;
     BEGIN
@@ -206,13 +251,13 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_offer.STARTDATE := v_date;
         v_offer.PROMOID := random_int_from_list(p_promo_id_list);
         v_offer.QUANTITY := 2;
-        v_offer.ENDDATE := random_date(v_date, 200);
+        v_offer.ENDDATE := random_date_after(v_date, 10, 50);
         v_offer.PRICE := random_double(1, 10);
         return  v_offer;
     END;
 
     FUNCTION random_shop(p_location IN T_LOCATION_BASIC_INFO)
-    RETURN T_SHOP_REC IS
+        RETURN T_SHOP_REC IS
         v_shop T_SHOP_REC;
     BEGIN
         v_shop.LOCATIONID := p_location.LOCATIONID;
@@ -223,7 +268,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     END;
 
     FUNCTION random_discount
-    RETURN t_discount_rec IS
+        RETURN t_discount_rec IS
         v_discount t_discount_rec;
     BEGIN
         v_discount.DISCOUNTISREPEATABLE := random_bool_char(50);
@@ -233,7 +278,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     end;
 
     FUNCTION random_location
-    RETURN T_LOCATION_REC IS
+        RETURN T_LOCATION_REC IS
         v_location T_LOCATION_REC;
         v_has_boxnr BOOLEAN;
     BEGIN
@@ -253,22 +298,22 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     -- =============================
 
     PROCEDURE add_product_batch(p_amount IN PLS_INTEGER, v_product_PAB IN OUT T_PRODUCT_LIST)
-    IS
+        IS
     BEGIN
         FOR i IN 1..p_amount LOOP
-            v_product_PAB(i) := random_product();
-        END LOOP;
+                v_product_PAB(i) := random_product();
+            END LOOP;
 
         FORALL i IN 1..p_amount
             INSERT INTO PRODUCTS(PRODUCTIONPRICE, NAME, QUANTITY, DESCRIPTION, MANUFACTURER, NUTRISCORE, MEASUREMENTUNIT)
             VALUES(
-                   v_product_PAB(i).PRODUCTIONPRICE,
-                   v_product_PAB(i).NAME,
-                   v_product_PAB(i).QUANTITY,
-                   v_product_PAB(i).DESCRIPTION,
-                   v_product_PAB(i).MANUFACTURER,
-                   v_product_PAB(i).NUTRISCORE,
-                   v_product_PAB(i).MEASUREMENTUNIT);
+                      v_product_PAB(i).PRODUCTIONPRICE,
+                      v_product_PAB(i).NAME,
+                      v_product_PAB(i).QUANTITY,
+                      v_product_PAB(i).DESCRIPTION,
+                      v_product_PAB(i).MANUFACTURER,
+                      v_product_PAB(i).NUTRISCORE,
+                      v_product_PAB(i).MEASUREMENTUNIT);
     END;
 
     PROCEDURE add_promo_batch(p_amount IN PLS_INTEGER, PAB IN OUT T_PROMO_LIST)
@@ -283,8 +328,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         IS
     BEGIN
         FOR i IN 1..p_amount LOOP
-            PAB(i) := random_offer(p_shop_ids, p_product_ids, p_promo_ids);
-        END LOOP;
+                PAB(i) := random_offer(p_shop_ids, p_product_ids, p_promo_ids);
+            END LOOP;
         log_timestamp('Generating offers');
 
         FORALL i IN 1..p_amount
@@ -294,16 +339,16 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     END;
 
     PROCEDURE add_discount_batch(p_amount IN PLS_INTEGER, v_discount_pre_allocated_buffer IN OUT t_discount_list)
-    IS
+        IS
     BEGIN
         FOR i IN 1..p_amount LOOP
-            v_discount_pre_allocated_buffer(i) := random_discount();
-        END LOOP;
+                v_discount_pre_allocated_buffer(i) := random_discount();
+            END LOOP;
 
         FORALL i IN 1..p_amount
             INSERT INTO DISCOUNTS(DISCOUNTPERCENTAGE, DISCOUNTSTARTSFROMQUANTITY, DISCOUNTISREPEATABLE)
             VALUES (v_discount_pre_allocated_buffer(i).DISCOUNTPERCENTAGE, v_discount_pre_allocated_buffer(i).DISCOUNTSTARTSFROMQUANTITY, v_discount_pre_allocated_buffer(i).DISCOUNTISREPEATABLE)
-            --RETURNING DISCOUNTID BULK COLLECT INTO v_discount_id_buffer
+        --RETURNING DISCOUNTID BULK COLLECT INTO v_discount_id_buffer
         ;
     end;
 
@@ -311,25 +356,25 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         p_amount IN PLS_INTEGER,
         p_location_pre_allocated_buffer IN OUT T_LOCATION_LIST,
         p_id_buffer IN OUT T_LOCATION_BASIC_LIST
-        )
-    IS
+    )
+        IS
     BEGIN
 
         FOR i IN 1..p_amount LOOP
-            p_location_pre_allocated_buffer(i) := random_location();
-        END LOOP;
+                p_location_pre_allocated_buffer(i) := random_location();
+            END LOOP;
         log_timestamp('Generating locations');
 
         FORALL i IN 1..p_amount
             INSERT INTO LOCATIONS(STREET, HOUSENO, CITY, COUNTRY, BOXNR)
             VALUES (
-                    p_location_pre_allocated_buffer(i).STREET,
-                    p_location_pre_allocated_buffer(i).HOUSENO,
-                    p_location_pre_allocated_buffer(i).CITY,
-                    p_location_pre_allocated_buffer(i).COUNTRY,
-                    p_location_pre_allocated_buffer(i).BOXNR
+                       p_location_pre_allocated_buffer(i).STREET,
+                       p_location_pre_allocated_buffer(i).HOUSENO,
+                       p_location_pre_allocated_buffer(i).CITY,
+                       p_location_pre_allocated_buffer(i).COUNTRY,
+                       p_location_pre_allocated_buffer(i).BOXNR
                    )
-                RETURNING LOCATIONID,CITY BULK COLLECT INTO p_id_buffer;
+            RETURNING LOCATIONID,CITY BULK COLLECT INTO p_id_buffer;
         log_timestamp('Inserting locations');
     END;
 
@@ -342,7 +387,6 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     ) IS
     BEGIN
         add_location_batch(p_amount, p_location_pre_allocated_buffer, p_location_data_buffer);
-        log_timestamp('Adding Location Batch');
 
         FOR i IN 1..p_amount LOOP
                 p_shop_pre_allocated_buffer(i) := random_shop(p_location_data_buffer(i));
@@ -355,7 +399,6 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
                        p_shop_pre_allocated_buffer(i).PHONENUMBER,
                        p_shop_pre_allocated_buffer(i).FACEBOOK
                    );
-        log_timestamp('Adding store batch');
 
     END;
 
@@ -379,8 +422,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_discount_pre_allocated_buffer.extend(v_batch_size);
 
         FOR i IN 1..v_amount_of_full_cycles LOOP
-            add_discount_batch(v_batch_size, v_discount_pre_allocated_buffer);
-        end loop;
+                add_discount_batch(v_batch_size, v_discount_pre_allocated_buffer);
+            end loop;
         IF v_amount_left = 0 THEN RETURN; END IF;
         add_discount_batch(v_amount_left, v_discount_pre_allocated_buffer);
     end;
@@ -408,7 +451,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     */
 
     PROCEDURE add_stores(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 0)
-    IS
+        IS
         v_shop_buffer T_SHOP_LIST := T_SHOP_LIST();
         v_location_buffer T_LOCATION_LIST := T_LOCATION_LIST();
         v_location_data_buffer T_LOCATION_BASIC_LIST := T_LOCATION_BASIC_LIST();
@@ -425,8 +468,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_location_data_buffer.extend(v_batch_size);
 
         FOR i in 1..v_amount_of_full_cycles LOOP
-            add_shop_batch_with_locations(v_batch_size, v_shop_buffer, v_location_buffer, v_location_data_buffer);
-        end loop;
+                add_shop_batch_with_locations(v_batch_size, v_shop_buffer, v_location_buffer, v_location_data_buffer);
+            end loop;
         IF v_amount_left = 0 THEN RETURN; END IF;
         add_shop_batch_with_locations(v_amount_left, v_shop_buffer, v_location_buffer, v_location_data_buffer);
     END;
@@ -445,8 +488,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_product_buffer.extend(v_batch_size);
 
         FOR i in 1..v_amount_of_full_cycles LOOP
-            add_product_batch(v_batch_size, v_product_buffer);
-        end loop;
+                add_product_batch(v_batch_size, v_product_buffer);
+            end loop;
         IF v_amount_left = 0 THEN RETURN; END IF;
         add_product_batch(v_amount_left, v_product_buffer);
     END;
@@ -465,8 +508,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_promo_buffer.extend(v_batch_size);
 
         FOR i in 1..v_amount_of_full_cycles LOOP
-            add_promo_batch(v_batch_size, v_promo_buffer);
-        end loop;
+                add_promo_batch(v_batch_size, v_promo_buffer);
+            end loop;
         IF v_amount_left = 0 THEN RETURN; END IF;
         add_promo_batch(v_amount_left, v_promo_buffer);
     END;
@@ -487,15 +530,16 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         log_timestamp('Generating buffer for offers');
 
         FOR i in 1..v_amount_of_full_cycles LOOP
-            add_offer_batch(v_batch_size, p_shop_ids, p_product_ids, p_promo_ids, v_offer_buffer);
-        end loop;
+                add_offer_batch(v_batch_size, p_shop_ids, p_product_ids, p_promo_ids, v_offer_buffer);
+            end loop;
         IF v_amount_left = 0 THEN RETURN; END IF;
         add_offer_batch(v_amount_left, p_shop_ids, p_product_ids, p_promo_ids, v_offer_buffer);
     END;
 
-
     PROCEDURE ADD_S1_ALL(
-        p_amount_abc IN PLS_INTEGER,
+        p_amount_stores IN PLS_INTEGER,
+        p_amount_products IN PLS_INTEGER,
+        p_amount_promos IN PLS_INTEGER,
         p_amount_offers IN PLS_INTEGER
     ) IS
         v_shop_ids T_INT_LIST := T_INT_LIST();
@@ -504,13 +548,13 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     BEGIN
         log_timestamp('Start S1');
 
-        add_products(p_amount_abc);
+        add_products(p_amount_stores);
         log_timestamp('Adding Products');
 
-        add_stores(p_amount_abc);
+        add_stores(p_amount_products);
         log_timestamp('Adding Stores');
 
-        add_promos(p_amount_abc);
+        add_promos(p_amount_promos);
         log_timestamp('Adding Promos');
 
         SELECT SHOPID BULK COLLECT INTO v_shop_ids FROM DELHAIZESHOPS;
@@ -519,8 +563,116 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         log_timestamp('Collecting IDs');
 
         add_offers(p_amount_offers, v_shop_ids, v_product_ids, v_promo_ids);
-        log_timestamp('Adding Offers');
+    END;
 
+    PROCEDURE ADD_S2_ALL(
+        p_customers IN PLS_INTEGER,
+        p_transactions_per_customer IN PLS_INTEGER,
+        p_items_per_transaction IN PLS_INTEGER
+    ) IS
+        TYPE t_customer_data IS RECORD
+            (
+                CUSTOMERID PLS_INTEGER,
+                BIRTHDATE DATE
+            );
+        TYPE t_customer_data_list IS TABLE OF t_customer_data;
+
+        v_customer_buffer T_CUSTOMER_LIST := T_CUSTOMER_LIST();
+        v_transaction_buffer T_TRANSACTION_LIST := T_TRANSACTION_LIST();
+        v_item_buffer T_ITEM_LIST := T_ITEM_LIST();
+        v_offer_buffer T_OFFER_BASIC_LIST := T_OFFER_BASIC_LIST();
+        v_location_basic_list T_LOCATION_BASIC_LIST := T_LOCATION_BASIC_LIST();
+        v_location_id_list T_INT_LIST := T_INT_LIST();
+        v_location_PAB T_LOCATION_LIST := T_LOCATION_LIST();
+        v_customer_data_list t_customer_data_list := t_customer_data_list();
+        v_transaction_id_list T_INT_LIST := T_INT_LIST();
+        v_discount_id_list T_INT_LIST := T_INT_LIST();
+    BEGIN
+        DBMS_OUTPUT.PUT_LINE('=====================================');
+        log_timestamp('S2 Start');
+        v_customer_buffer.extend(p_customers);
+        v_transaction_buffer.extend(p_transactions_per_customer * p_customers);
+        v_item_buffer.extend(p_items_per_transaction * p_transactions_per_customer * p_customers);
+        v_location_basic_list.extend(p_customers);
+        v_location_PAB.extend(p_customers);
+        v_customer_data_list.extend(p_customers);
+        v_transaction_id_list.extend(p_transactions_per_customer * p_customers);
+        log_timestamp('Bufers generated');
+
+        add_discounts(2000);
+        log_timestamp('Discounts added');
+
+        SELECT PRODUCTID,SHOPID,STARTDATE BULK COLLECT INTO v_offer_buffer FROM OFFERS;
+        SELECT DISCOUNTID BULK COLLECT INTO v_discount_id_list FROM DISCOUNTS;
+        log_timestamp('Offers and discount select');
+
+        add_location_batch(p_customers, v_location_PAB, v_location_basic_list);
+        log_timestamp('Locations added');
+        v_location_id_list.extend(p_customers);
+        FOR i IN 1..p_customers LOOP
+            v_location_id_list(i) := v_location_basic_list(i).LOCATIONID;
+        end loop;
+        log_timestamp('Discounts converted');
+
+        FOR i IN 1..p_customers LOOP
+            v_customer_buffer(i) := random_customer(v_location_id_list(i));
+        end loop;
+        log_timestamp('Customers generated');
+
+        FORALL i IN 1..p_customers
+        INSERT INTO CUSTOMERS(EMAIL, CUSTOMERPOINTS, PASSWORD, TITLE, FIRSTNAME, LASTNAME, PHONENUMBER, BIRTHDATE, TELVALIDATED, EMAILVALIDATED, LOCATIONID)
+        VALUES (
+                v_customer_buffer(i).EMAIL,
+                v_customer_buffer(i).CUSTOMERPOINTS,
+                v_customer_buffer(i).PASSWORD,
+                v_customer_buffer(i).TITLE,
+                v_customer_buffer(i).FIRSTNAME,
+                v_customer_buffer(i).LASTNAME,
+                v_customer_buffer(i).PHONENUMBER,
+                v_customer_buffer(i).BIRTHDATE,
+                v_customer_buffer(i).TELVALIDATED,
+                v_customer_buffer(i).EMAILVALIDATED,
+                v_customer_buffer(i).LOCATIONID
+               )
+        RETURNING CUSTOMERID,BIRTHDATE BULK COLLECT INTO v_customer_data_list;
+        log_timestamp('Customers Inserted');
+
+        FOR i IN 1..p_customers LOOP
+            FOR j in 1..p_transactions_per_customer LOOP
+                v_transaction_buffer(p_transactions_per_customer * (i-1) + j) := random_transaction(v_customer_data_list(i).CUSTOMERID, v_customer_data_list(i).BIRTHDATE);
+            end loop;
+        end loop;
+        log_timestamp('Transactions Generated');
+
+        FORALL i IN 1..(p_customers*p_transactions_per_customer)
+        INSERT INTO TRANSACTIONS(customerid, transactiondate) VALUES (v_transaction_buffer(i).CUSTOMERID, v_transaction_buffer(i).TRANSACTIONDATE)
+        RETURNING TRANSACTIONID BULK COLLECT INTO v_transaction_id_list;
+        log_timestamp('Transactions Inserted');
+
+
+        FOR i IN 1..p_customers LOOP
+            FOR j in 1..p_transactions_per_customer LOOP
+                FOR k in 1..p_items_per_transaction LOOP
+                    v_item_buffer(p_items_per_transaction * p_transactions_per_customer * (i-1) + p_items_per_transaction * (j-1) + k)
+                        := random_item(v_transaction_id_list(p_transactions_per_customer * (i-1) + j), v_offer_buffer, v_discount_id_list);
+                end loop;
+            end loop;
+        end loop;
+        log_timestamp('Items Generated');
+
+
+        FORALL i IN 1..(p_customers*p_transactions_per_customer*p_items_per_transaction)
+        INSERT INTO  ITEMS(TRANSACTIONID, PRODUCTID, SHOPID, STARTDATE, DISCOUNTID, EXPIRATIONDATE, WARRANTYINFO) VALUES
+        (
+            v_item_buffer(i).TRANSACTIONID,
+            v_item_buffer(i).PRODUCTID,
+            v_item_buffer(i).SHOPID,
+            v_item_buffer(i).STARTDATE,
+            v_item_buffer(i).DISCOUNTID,
+            v_item_buffer(i).EXPIRATIONDATE,
+            v_item_buffer(i).WARRANTYINFO
+        );
+        log_timestamp('Items Inserted');
     END;
 
 END;
@@ -549,46 +701,31 @@ END;
 
 BEGIN
     PKG_S2_DELHAIZE.EMPTY_TABLES();
-
-    EXECUTE IMMEDIATE 'ALTER TABLE DELHAIZESHOPS DISABLE CONSTRAINT LOCATIONS_SHOPS_FK';
-    EXECUTE IMMEDIATE 'ALTER TABLE OFFERS DISABLE CONSTRAINT PRODUCTS_OFFERS_FK';
-    EXECUTE IMMEDIATE 'ALTER TABLE OFFERS DISABLE CONSTRAINT PROMO_OFFERS_FK';
-    EXECUTE IMMEDIATE 'ALTER TABLE OFFERS DISABLE CONSTRAINT SHOPS_OFFERS_FK';
-
-    EXECUTE IMMEDIATE 'TRUNCATE TABLE LOCATIONS';
-    EXECUTE IMMEDIATE 'TRUNCATE TABLE DELHAIZESHOPS';
-    EXECUTE IMMEDIATE 'TRUNCATE TABLE PRODUCTS';
-    EXECUTE IMMEDIATE 'TRUNCATE TABLE PROMOS';
-    EXECUTE IMMEDIATE 'TRUNCATE TABLE OFFERS';
-
-    EXECUTE IMMEDIATE 'ALTER TABLE LOCATIONS MODIFY (LOCATIONID GENERATED ALWAYS AS IDENTITY (START WITH 1))';
-    EXECUTE IMMEDIATE 'ALTER TABLE DELHAIZESHOPS MODIFY (SHOPID GENERATED ALWAYS AS IDENTITY (START WITH 1))';
-    EXECUTE IMMEDIATE 'ALTER TABLE PRODUCTS MODIFY (PRODUCTID GENERATED ALWAYS AS IDENTITY (START WITH 1))';
-    EXECUTE IMMEDIATE 'ALTER TABLE PROMOS MODIFY (PROMOID GENERATED ALWAYS AS IDENTITY (START WITH 1))';
-
-    EXECUTE IMMEDIATE 'ALTER TABLE DELHAIZESHOPS ENABLE CONSTRAINT LOCATIONS_SHOPS_FK';
-    EXECUTE IMMEDIATE 'ALTER TABLE OFFERS ENABLE CONSTRAINT PRODUCTS_OFFERS_FK';
-    EXECUTE IMMEDIATE 'ALTER TABLE OFFERS ENABLE CONSTRAINT PROMO_OFFERS_FK';
-    EXECUTE IMMEDIATE 'ALTER TABLE OFFERS ENABLE CONSTRAINT SHOPS_OFFERS_FK';
-
+    PKG_S1_DELHAIZE.EMPTY_TABLES_S1();
 end;
 
-ALTER PACKAGE PKG_SAMEN_DELHAIZE COMPILE BODY;
+begin
+    EXECUTE IMMEDIATE 'ALTER PACKAGE PKG_S2_DELHAIZE COMPILE BODY';
+    EXECUTE IMMEDIATE 'ALTER PACKAGE PKG_S1_DELHAIZE COMPILE BODY';
+    EXECUTE IMMEDIATE 'ALTER PACKAGE PKG_SAMEN_DELHAIZE COMPILE BODY';
+end;
 
 DECLARE
 BEGIN
-    PKG_SAMEN_DELHAIZE.ADD_S1_ALL(4000, 45000);
+    PKG_SAMEN_DELHAIZE.ADD_S1_ALL(3000, 3000, 3000, 40000);
+    PKG_SAMEN_DELHAIZE.ADD_S2_ALL(30,30,60);
 end;
 
+SELECT 'S1-A  : Delhaize_shops' AS table_name, (SELECT COUNT(*) FROM DELHAIZESHOPS) AS table_count FROM DUAL UNION
+SELECT 'S1-B  : Products'                    , (SELECT COUNT(*) FROM PRODUCTS)                     FROM DUAL UNION
+SELECT 'S1-C  : Promos'                      , (SELECT COUNT(*) FROM PROMOS)                       FROM DUAL UNION
+SELECT 'S1-D  : Offers'                      , (SELECT COUNT(*) FROM OFFERS)                       FROM DUAL UNION
+SELECT 'S2-W  : Discounts'                   , (SELECT COUNT(*) FROM DISCOUNTS)                    FROM DUAL UNION
+SELECT 'S2-X  : Customers'                   , (SELECT COUNT(*) FROM CUSTOMERS)                    FROM DUAL UNION
+SELECT 'S2-Y  : Transactions'                , (SELECT COUNT(*) FROM TRANSACTIONS)                 FROM DUAL UNION
+SELECT 'S2-Z  : Items'                       , (SELECT COUNT(*) FROM ITEMS)                        FROM DUAL UNION
+SELECT 'S1_   : Locations'                   , (SELECT COUNT(*) FROM LOCATIONS)                    FROM DUAL;
 
-
-SELECT COUNT(*) FROM OFFERS;
-
-SELECT * FROM DELHAIZESHOPS S
-         JOIN LOCATIONS L ON L.LOCATIONID = S.LOCATIONID
-         FETCH FIRST 100 ROWS ONLY;
-
-SELECT * FROM OFFERS O;
 
 
 

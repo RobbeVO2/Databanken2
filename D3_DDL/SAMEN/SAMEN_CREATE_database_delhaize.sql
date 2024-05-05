@@ -87,7 +87,7 @@ CREATE TABLE Customers (
                         title VARCHAR2(10) NOT NULL,
                         firstName VARCHAR2(12) NOT NULL,
                         lastName VARCHAR2(20) NOT NULL,
-                        phoneNumber VARCHAR2(12),
+                        phoneNumber VARCHAR2(15),
                         birthDate DATE NOT NULL,
                         telValidated CHAR(1) NOT NULL,
                         emailValidated CHAR(1) NOT NULL,
