@@ -106,6 +106,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
         WHERE lower(COUNTRY) = lower(p_country)
           AND CITY = p_city
           AND STREET = p_street;
+        RETURN l_id;
     END lookup_location;
 
     /*FUNCTION give_random_delhaizeshop RETURN VARCHAR2 IS
@@ -162,6 +163,6 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
     BEGIN
         EMPTY_TABLES_S1();
         FILL_TABLES_S1();
-    END;
+    END bewijs_M4_S1;
 END PKG_S1_DELHAIZE;
 
