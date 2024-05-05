@@ -97,15 +97,16 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
         RETURN pr_id;
     END lookup_promo;
 
-    FUNCTION lookup_location(p_country LOCATIONS.COUNTRY%TYPE, p_city LOCATIONS.CITY%TYPE, p_street LOCATIONS.STREET%TYPE) RETURN LOCATIONS.LOCATIONID%TYPE IS
+    FUNCTION lookup_location(p_country LOCATIONS.COUNTRY%TYPE, p_city LOCATIONS.CITY%TYPE, p_street LOCATIONS.STREET%TYPE, p_houseNo LOCATIONS.HOUSENO%TYPE) RETURN LOCATIONS.LOCATIONID%TYPE IS
         l_id LOCATIONS.LOCATIONID%TYPE;
     BEGIN
         SELECT LOCATIONID
         INTO l_id
         FROM LOCATIONS
         WHERE lower(COUNTRY) = lower(p_country)
-          AND CITY = p_city
-          AND STREET = p_street;
+          AND lower(CITY) = lower(p_city)
+          AND lower(STREET) = lower(p_street)
+          AND lower(HOUSENO) = lower(p_houseNo);
     END lookup_location;
 
     /*FUNCTION give_random_delhaizeshop RETURN VARCHAR2 IS
@@ -141,11 +142,11 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
         add_new_product(1.29, 'Actimel Milk', 3, 'refreshing and thick milk', 'Actimel', 'C', 'liter');
         add_new_product(2.49, 'Tiger Bread', 1, null, 'Delhaize De Leeuw', 'D', 'loaf');
         add_new_product(5.99, 'Chicken Breast', 0.5, 'tender and juicy chicken breast', 'Delhaize De Leeuw', 'C', 'kg');
-        add_new_delhaizeshop(LOOKUP_LOCATION('belgium', 'brussels', 'rue montoyer'), 'SHOP & GO DELHAIZE EU PARLIAMENT', '+32494328274', null);
-        add_new_delhaizeshop(LOOKUP_LOCATION('belgium', 'antwerp', 'Rue Aldringen'), 'SHOP & GO DELHAIZE CENTRAAL STATION', '+3232338200', 'https://www.facebook.com/Shop-Go-Centraal-Station-Antwerpen-204241786709820/');
-        add_new_delhaizeshop(LOOKUP_LOCATION('luxembourg', 'luxembourg', 'koningin astridplein'), 'PROXY INT DELHAIZE HAMILIUS', '+352262724', 'https://www.facebook.com/Delhaize.lu');
-        add_new_delhaizeshop(LOOKUP_LOCATION('romania', 'bucharest', 'bulevardul unirii'), 'Mega Image Unirii', '+4031623456', null);
-        add_new_delhaizeshop(LOOKUP_LOCATION('indonesia', 'jakarta', 'Jl. Mampang Prapatan'), 'Super Indo Mampang', '+62217946253', null);
+        add_new_delhaizeshop(LOOKUP_LOCATION('belgium', 'brussels', 'rue montoyer', '75'), 'SHOP & GO DELHAIZE EU PARLIAMENT', '+32494328274', null);
+        add_new_delhaizeshop(LOOKUP_LOCATION('belgium', 'antwerp', 'Rue Aldringen', '5-7'), 'SHOP & GO DELHAIZE CENTRAAL STATION', '+3232338200', 'https://www.facebook.com/Shop-Go-Centraal-Station-Antwerpen-204241786709820/');
+        add_new_delhaizeshop(LOOKUP_LOCATION('luxembourg', 'luxembourg', 'koningin astridplein', '27'), 'PROXY INT DELHAIZE HAMILIUS', '+352262724', 'https://www.facebook.com/Delhaize.lu');
+        add_new_delhaizeshop(LOOKUP_LOCATION('romania', 'bucharest', 'bulevardul unirii', '54'), 'Mega Image Unirii', '+4031623456', null);
+        add_new_delhaizeshop(LOOKUP_LOCATION('indonesia', 'jakarta', 'Jl. Mampang Prapatan', '15'), 'Super Indo Mampang', '+62217946253', null);
         add_new_offer(lookup_delhaizeshop('SHOP & GO DELHAIZE EU PARLIAMENT'), lookup_product('jonagold apple'), TO_DATE('2024-03-19', 'YYYY-MM-DD'), lookup_promo('Apples: Buy 2 or more, Get 20% off'), 6, 1.98, TO_DATE('2024-03-19', 'YYYY-MM-DD') + 14);
         add_new_offer(lookup_delhaizeshop('SHOP & GO DELHAIZE CENTRAAL STATION'), lookup_product('365 essential skim milk'), TO_DATE('2024-03-19', 'YYYY-MM-DD'), lookup_promo('25% off on purchase of 3 or more Milk cartons'), 3, 1.86, TO_DATE('2024-03-19', 'YYYY-MM-DD') + 14);
         add_new_offer(lookup_delhaizeshop('PROXY INT DELHAIZE HAMILIUS'), lookup_product('salmon fillet with skin'), TO_DATE('2024-03-19', 'YYYY-MM-DD'), lookup_promo('Spend €20 or more on Organic Products, Get 10% off'), 2, 4.24, TO_DATE('2024-03-19', 'YYYY-MM-DD') + 14);
