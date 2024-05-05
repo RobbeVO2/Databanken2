@@ -190,7 +190,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_S2_DELHAIZE AS
 
 
     PROCEDURE fill_customers
-        IS
+    IS
     BEGIN
         add_customer('john@example.com', 100, 'Password1', 'Mr', 'John', 'Doe', '123456789',
                      TO_DATE('1990-05-15', 'YYYY-MM-DD'), 'Y', 'Y', 'USA', 'Townsville', 'Main St', '123');
@@ -322,4 +322,3 @@ SELECT * FROM PRODUCTS;
 SELECT * FROM PROMOS;
 
  */
-
