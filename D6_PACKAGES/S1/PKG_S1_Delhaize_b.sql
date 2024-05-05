@@ -34,23 +34,23 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
     END empty_tables_S1;
 
     PROCEDURE add_new_delhaizeshop(p_locationId DELHAIZESHOPS.LOCATIONID%TYPE, p_name DELHAIZESHOPS.NAME%TYPE,
-     p_phoneNumber DELHAIZESHOPS.PHONENUMBER%TYPE, p_facebook DELHAIZESHOPS.FACEBOOK%TYPE) IS
+                                   p_phoneNumber DELHAIZESHOPS.PHONENUMBER%TYPE, p_facebook DELHAIZESHOPS.FACEBOOK%TYPE) IS
     BEGIN
         INSERT INTO DelhaizeShops (locationId, name, phoneNumber, facebook) VALUES
             (p_locationId, p_name, p_phoneNumber, p_facebook);
     END add_new_delhaizeshop;
 
     PROCEDURE add_new_offer(p_shopId OFFERS.SHOPID%TYPE, p_productId OFFERS.PRODUCTID%TYPE,
-     p_startDate OFFERS.STARTDATE%TYPE, p_promoId OFFERS.PROMOID%TYPE, p_quantity OFFERS.QUANTITY%TYPE,
-      p_price OFFERS.PRICE%TYPE, p_endDate OFFERS.ENDDATE%TYPE) IS
+                            p_startDate OFFERS.STARTDATE%TYPE, p_promoId OFFERS.PROMOID%TYPE, p_quantity OFFERS.QUANTITY%TYPE,
+                            p_price OFFERS.PRICE%TYPE, p_endDate OFFERS.ENDDATE%TYPE) IS
     BEGIN
         INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endDate) VALUES
             (p_shopId, p_productId, p_startDate, p_promoId, p_quantity, p_price, p_endDate);
     END add_new_offer;
 
     PROCEDURE add_new_product(p_production_price PRODUCTS.PRODUCTIONPRICE%TYPE, p_name PRODUCTS.NAME%TYPE,
-     p_quantity PRODUCTS.QUANTITY%TYPE, p_description PRODUCTS.DESCRIPTION%TYPE, p_manufacturer PRODUCTS.MANUFACTURER%TYPE,
-      p_nutri_score PRODUCTS.NUTRISCORE%TYPE, p_measurement_unit PRODUCTS.MEASUREMENTUNIT%TYPE) IS
+                              p_quantity PRODUCTS.QUANTITY%TYPE, p_description PRODUCTS.DESCRIPTION%TYPE, p_manufacturer PRODUCTS.MANUFACTURER%TYPE,
+                              p_nutri_score PRODUCTS.NUTRISCORE%TYPE, p_measurement_unit PRODUCTS.MEASUREMENTUNIT%TYPE) IS
     BEGIN
         INSERT INTO PRODUCTS(productionprice, name, quantity, description, manufacturer, nutriscore, measurementunit) VALUES
             (p_production_price, p_name, p_quantity, p_description, p_manufacturer, p_nutri_score, p_measurement_unit);
@@ -71,21 +71,21 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
     FUNCTION lookup_delhaizeshop(p_name PRODUCTS.NAME%TYPE) RETURN DELHAIZESHOPS.SHOPID%TYPE IS
         s_id DELHAIZESHOPS.SHOPID%TYPE;
     BEGIN
-         SELECT SHOPID
-         INTO s_id
-         FROM DELHAIZESHOPS
-         WHERE lower(NAME) = lower(p_name);
-         RETURN s_id;
+        SELECT SHOPID
+        INTO s_id
+        FROM DELHAIZESHOPS
+        WHERE lower(NAME) = lower(p_name);
+        RETURN s_id;
     END lookup_delhaizeshop;
 
     FUNCTION lookup_product(p_name PRODUCTS.NAME%TYPE) RETURN PRODUCTS.PRODUCTID%TYPE IS
         p_id PRODUCTS.PRODUCTID%TYPE;
     BEGIN
-         SELECT PRODUCTID
-         INTO p_id
-         FROM PRODUCTS
-         WHERE lower(NAME) = lower(p_name);
-         RETURN p_id;
+        SELECT PRODUCTID
+        INTO p_id
+        FROM PRODUCTS
+        WHERE lower(NAME) = lower(p_name);
+        RETURN p_id;
     END lookup_product;
 
     FUNCTION lookup_promo(p_condition PROMOS.CONDITION%TYPE) RETURN PROMOS.PROMOID%TYPE IS
