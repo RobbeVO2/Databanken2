@@ -8,6 +8,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
         EXECUTE IMMEDIATE 'ALTER TABLE OFFERS DISABLE CONSTRAINT PROMO_OFFERS_FK';
 
         -- Truncate
+        EXECUTE IMMEDIATE 'TRUNCATE TABLE LOCATIONS';
         EXECUTE IMMEDIATE 'TRUNCATE TABLE DELHAIZESHOPS';
         EXECUTE IMMEDIATE 'TRUNCATE TABLE OFFERS';
         EXECUTE IMMEDIATE 'TRUNCATE TABLE PRODUCTS';
@@ -33,23 +34,23 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
     END empty_tables_S1;
 
     PROCEDURE add_new_delhaizeshop(p_locationId DELHAIZESHOPS.LOCATIONID%TYPE, p_name DELHAIZESHOPS.NAME%TYPE,
-     p_phoneNumber DELHAIZESHOPS.PHONENUMBER%TYPE, p_facebook DELHAIZESHOPS.FACEBOOK%TYPE) IS
+                                   p_phoneNumber DELHAIZESHOPS.PHONENUMBER%TYPE, p_facebook DELHAIZESHOPS.FACEBOOK%TYPE) IS
     BEGIN
         INSERT INTO DelhaizeShops (locationId, name, phoneNumber, facebook) VALUES
             (p_locationId, p_name, p_phoneNumber, p_facebook);
     END add_new_delhaizeshop;
 
     PROCEDURE add_new_offer(p_shopId OFFERS.SHOPID%TYPE, p_productId OFFERS.PRODUCTID%TYPE,
-     p_startDate OFFERS.STARTDATE%TYPE, p_promoId OFFERS.PROMOID%TYPE, p_quantity OFFERS.QUANTITY%TYPE,
-      p_price OFFERS.PRICE%TYPE, p_endDate OFFERS.ENDDATE%TYPE) IS
+                            p_startDate OFFERS.STARTDATE%TYPE, p_promoId OFFERS.PROMOID%TYPE, p_quantity OFFERS.QUANTITY%TYPE,
+                            p_price OFFERS.PRICE%TYPE, p_endDate OFFERS.ENDDATE%TYPE) IS
     BEGIN
         INSERT INTO Offers (shopId, productId, startDate, promoId, quantity, price, endDate) VALUES
             (p_shopId, p_productId, p_startDate, p_promoId, p_quantity, p_price, p_endDate);
     END add_new_offer;
 
     PROCEDURE add_new_product(p_production_price PRODUCTS.PRODUCTIONPRICE%TYPE, p_name PRODUCTS.NAME%TYPE,
-     p_quantity PRODUCTS.QUANTITY%TYPE, p_description PRODUCTS.DESCRIPTION%TYPE, p_manufacturer PRODUCTS.MANUFACTURER%TYPE,
-      p_nutri_score PRODUCTS.NUTRISCORE%TYPE, p_measurement_unit PRODUCTS.MEASUREMENTUNIT%TYPE) IS
+                              p_quantity PRODUCTS.QUANTITY%TYPE, p_description PRODUCTS.DESCRIPTION%TYPE, p_manufacturer PRODUCTS.MANUFACTURER%TYPE,
+                              p_nutri_score PRODUCTS.NUTRISCORE%TYPE, p_measurement_unit PRODUCTS.MEASUREMENTUNIT%TYPE) IS
     BEGIN
         INSERT INTO PRODUCTS(productionprice, name, quantity, description, manufacturer, nutriscore, measurementunit) VALUES
             (p_production_price, p_name, p_quantity, p_description, p_manufacturer, p_nutri_score, p_measurement_unit);
@@ -70,21 +71,21 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
     FUNCTION lookup_delhaizeshop(p_name PRODUCTS.NAME%TYPE) RETURN DELHAIZESHOPS.SHOPID%TYPE IS
         s_id DELHAIZESHOPS.SHOPID%TYPE;
     BEGIN
-         SELECT SHOPID
-         INTO s_id
-         FROM DELHAIZESHOPS
-         WHERE lower(NAME) = lower(p_name);
-         RETURN s_id;
+        SELECT SHOPID
+        INTO s_id
+        FROM DELHAIZESHOPS
+        WHERE lower(NAME) = lower(p_name);
+        RETURN s_id;
     END lookup_delhaizeshop;
 
     FUNCTION lookup_product(p_name PRODUCTS.NAME%TYPE) RETURN PRODUCTS.PRODUCTID%TYPE IS
         p_id PRODUCTS.PRODUCTID%TYPE;
     BEGIN
-         SELECT PRODUCTID
-         INTO p_id
-         FROM PRODUCTS
-         WHERE lower(NAME) = lower(p_name);
-         RETURN p_id;
+        SELECT PRODUCTID
+        INTO p_id
+        FROM PRODUCTS
+        WHERE lower(NAME) = lower(p_name);
+        RETURN p_id;
     END lookup_product;
 
     FUNCTION lookup_promo(p_condition PROMOS.CONDITION%TYPE) RETURN PROMOS.PROMOID%TYPE IS
@@ -97,15 +98,16 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
         RETURN pr_id;
     END lookup_promo;
 
-    FUNCTION lookup_location(p_country LOCATIONS.COUNTRY%TYPE, p_city LOCATIONS.CITY%TYPE, p_street LOCATIONS.STREET%TYPE) RETURN LOCATIONS.LOCATIONID%TYPE IS
+    FUNCTION lookup_location(p_country LOCATIONS.COUNTRY%TYPE, p_city LOCATIONS.CITY%TYPE, p_street LOCATIONS.STREET%TYPE, p_houseNo LOCATIONS.HOUSENO%TYPE) RETURN LOCATIONS.LOCATIONID%TYPE IS
         l_id LOCATIONS.LOCATIONID%TYPE;
     BEGIN
         SELECT LOCATIONID
         INTO l_id
         FROM LOCATIONS
         WHERE lower(COUNTRY) = lower(p_country)
-          AND CITY = p_city
-          AND STREET = p_street;
+          AND lower(CITY) = lower(p_city)
+          AND lower(STREET) = lower(p_street)
+          AND lower(HOUSENO) = lower(p_houseNo);
         RETURN l_id;
     END lookup_location;
 
@@ -142,11 +144,11 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
         add_new_product(1.29, 'Actimel Milk', 3, 'refreshing and thick milk', 'Actimel', 'C', 'liter');
         add_new_product(2.49, 'Tiger Bread', 1, null, 'Delhaize De Leeuw', 'D', 'loaf');
         add_new_product(5.99, 'Chicken Breast', 0.5, 'tender and juicy chicken breast', 'Delhaize De Leeuw', 'C', 'kg');
-        add_new_delhaizeshop(LOOKUP_LOCATION('belgium', 'brussels', 'rue montoyer'), 'SHOP & GO DELHAIZE EU PARLIAMENT', '+32494328274', null);
-        add_new_delhaizeshop(LOOKUP_LOCATION('belgium', 'antwerp', 'Rue Aldringen'), 'SHOP & GO DELHAIZE CENTRAAL STATION', '+3232338200', 'https://www.facebook.com/Shop-Go-Centraal-Station-Antwerpen-204241786709820/');
-        add_new_delhaizeshop(LOOKUP_LOCATION('luxembourg', 'luxembourg', 'koningin astridplein'), 'PROXY INT DELHAIZE HAMILIUS', '+352262724', 'https://www.facebook.com/Delhaize.lu');
-        add_new_delhaizeshop(LOOKUP_LOCATION('romania', 'bucharest', 'bulevardul unirii'), 'Mega Image Unirii', '+4031623456', null);
-        add_new_delhaizeshop(LOOKUP_LOCATION('indonesia', 'jakarta', 'Jl. Mampang Prapatan'), 'Super Indo Mampang', '+62217946253', null);
+        add_new_delhaizeshop(LOOKUP_LOCATION('belgium', 'brussels', 'rue montoyer', '75'), 'SHOP & GO DELHAIZE EU PARLIAMENT', '+32494328274', null);
+        add_new_delhaizeshop(LOOKUP_LOCATION('luxembourg', 'luxembourg', 'Rue Aldringen', '5-7'), 'SHOP & GO DELHAIZE CENTRAAL STATION', '+3232338200', 'https://www.facebook.com/Shop-Go-Centraal-Station-Antwerpen-204241786709820/');
+        add_new_delhaizeshop(LOOKUP_LOCATION('belgium', 'antwerp', 'koningin astridplein', '27'), 'PROXY INT DELHAIZE HAMILIUS', '+352262724', 'https://www.facebook.com/Delhaize.lu');
+        add_new_delhaizeshop(LOOKUP_LOCATION('romania', 'bucharest', 'bulevardul unirii', '54'), 'Mega Image Unirii', '+4031623456', null);
+        add_new_delhaizeshop(LOOKUP_LOCATION('indonesia', 'jakarta', 'Jl. Mampang Prapatan', '15'), 'Super Indo Mampang', '+62217946253', null);
         add_new_offer(lookup_delhaizeshop('SHOP & GO DELHAIZE EU PARLIAMENT'), lookup_product('jonagold apple'), TO_DATE('2024-03-19', 'YYYY-MM-DD'), lookup_promo('Apples: Buy 2 or more, Get 20% off'), 6, 1.98, TO_DATE('2024-03-19', 'YYYY-MM-DD') + 14);
         add_new_offer(lookup_delhaizeshop('SHOP & GO DELHAIZE CENTRAAL STATION'), lookup_product('365 essential skim milk'), TO_DATE('2024-03-19', 'YYYY-MM-DD'), lookup_promo('25% off on purchase of 3 or more Milk cartons'), 3, 1.86, TO_DATE('2024-03-19', 'YYYY-MM-DD') + 14);
         add_new_offer(lookup_delhaizeshop('PROXY INT DELHAIZE HAMILIUS'), lookup_product('salmon fillet with skin'), TO_DATE('2024-03-19', 'YYYY-MM-DD'), lookup_promo('Spend €20 or more on Organic Products, Get 10% off'), 2, 4.24, TO_DATE('2024-03-19', 'YYYY-MM-DD') + 14);
@@ -165,4 +167,3 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
         FILL_TABLES_S1();
     END bewijs_M4_S1;
 END PKG_S1_DELHAIZE;
-
