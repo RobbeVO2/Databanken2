@@ -9,7 +9,26 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
             city VARCHAR(24)
         );
 
+    TYPE t_offer_basic_info IS RECORD
+        (
+            productId INTEGER,
+            shopId INTEGER,
+            startDate DATE
+        );
+
     TYPE t_location_basic_list IS TABLE OF t_location_basic_info;
+    TYPE t_offer_basic_list IS TABLE OF t_offer_basic_info;
+
+    TYPE t_product_rec IS RECORD
+                                (
+                                    productionPrice NUMBER(7, 2),
+                                    name VARCHAR2(30),
+                                    quantity INTEGER,
+                                    description VARCHAR2(60),
+                                    manufacturer VARCHAR2(32),
+                                    nutriScore CHAR(1),
+                                    measurementUnit VARCHAR2(8)
+                                );
 
     TYPE t_discount_rec IS RECORD
                            (
@@ -26,16 +45,74 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
                                 boxNr VARCHAR2(6)
                             );
 
-    TYPE t_shop_rec IS RECORD (
-                                  locationId INTEGER,
-                                  name VARCHAR2(60),
-                                  phoneNumber VARCHAR2(15),
-                                  facebook VARCHAR2(80)
-                              );
+    TYPE t_shop_rec IS RECORD
+                            (
+                                locationId  INTEGER,
+                                name        VARCHAR2(60),
+                                phoneNumber VARCHAR2(15),
+                                facebook    VARCHAR2(80)
+                            );
 
+    TYPE t_offer_rec IS RECORD
+                            (
+                                shopId INTEGER,
+                                productId INTEGER,
+                                startDate DATE,
+                                promoId INTEGER,
+                                quantity INTEGER,
+                                price NUMBER(8, 2),
+                                endDate DATE
+                            );
+
+    TYPE t_promo_rec IS RECORD
+                            (
+                                condition VARCHAR2(55),
+                                percentage NUMBER(5, 2),
+                                startingQuantity NUMBER(1, 0)
+                            );
+
+    TYPE t_customer_rec IS RECORD
+                            (
+                                email VARCHAR2(32),
+                                CustomerPoints INTEGER,
+                                password VARCHAR2(32),
+                                title VARCHAR2(10),
+                                firstName VARCHAR2(12),
+                                lastName VARCHAR2(20),
+                                phoneNumber VARCHAR2(12),
+                                birthDate DATE,
+                                telValidated CHAR(1),
+                                emailValidated CHAR(1),
+                                locationId INTEGER
+                            );
+
+
+    TYPE t_transaction_rec IS RECORD
+                           (
+                               CustomerId INTEGER,
+                               transactionDate DATE
+                           );
+    TYPE t_item_rec IS RECORD
+                           (
+                               transactionId INTEGER,
+                               productId INTEGER,
+                               shopId INTEGER,
+                               startDate DATE,
+                               discountId INTEGER,
+                               expirationDate DATE,
+                               warrantyInfo VARCHAR(255)
+                           );
+
+
+    TYPE t_product_list IS TABLE OF t_product_rec;
     TYPE t_location_list IS TABLE OF t_location_rec;
     TYPE t_discount_list IS TABLE OF t_discount_rec;
     TYPE t_shop_list IS TABLE OF t_shop_rec;
+    TYPE t_offer_list IS TABLE OF t_offer_rec;
+    TYPE t_promo_list IS TABLE OF t_promo_rec;
+    TYPE t_customer_list IS TABLE OF t_customer_rec;
+    TYPE t_transaction_list IS TABLE OF t_transaction_rec;
+    TYPE t_item_list IS TABLE OF t_item_rec;
 
     -- Random values
     FUNCTION random_integer( p_min IN PLS_INTEGER, p_max IN PLS_INTEGER) RETURN PLS_INTEGER;
@@ -45,6 +122,8 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
     FUNCTION random_string_from_list(p_string_list IN t_string_list) RETURN VARCHAR2;
     FUNCTION random_date( p_start_date IN DATE, p_period_in_days IN PLS_INTEGER) RETURN DATE;
     FUNCTION random_capital_letter(p_last_letter CHAR DEFAULT 'Z') RETURN CHAR;
+    FUNCTION random_int_from_list(p_int_list IN T_INT_LIST) RETURN PLS_INTEGER;
+    FUNCTION random_date_between_years(startYear IN PLS_INTEGER, endYear IN PLS_INTEGER) RETURN DATE;
 
     -- Context-specific random values
     FUNCTION random_warranty RETURN VARCHAR2;
@@ -52,17 +131,25 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
     FUNCTION random_phone_number RETURN VARCHAR2;
     FUNCTION random_delhaize_name(p_town_name IN VARCHAR2) RETURN VARCHAR2;
 
+
     -- Random rows
     FUNCTION random_discount RETURN t_discount_rec;
     FUNCTION random_shop(p_location IN T_LOCATION_BASIC_INFO) RETURN T_SHOP_REC;
     FUNCTION random_location RETURN T_LOCATION_REC;
+    FUNCTION random_product RETURN t_product_rec;
+    FUNCTION random_promo RETURN T_PROMO_REC;
+    FUNCTION random_offer(p_shop_id_list IN T_INT_LIST, p_product_id_list IN T_INT_LIST, p_promo_id_list T_INT_LIST) RETURN T_OFFER_REC;
 
     -- Batch Generation Inserts
-    PROCEDURE add_discount_batch(p_amount IN PLS_INTEGER, v_discount_pre_allocated_buffer IN OUT t_discount_list, v_discount_id_buffer IN OUT T_INT_LIST);
+    PROCEDURE add_discount_batch(p_amount IN PLS_INTEGER, v_discount_pre_allocated_buffer IN OUT t_discount_list);
 
     -- Add Functions
-    PROCEDURE add_discounts(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER);
+    PROCEDURE add_discounts(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 0);
+    PROCEDURE add_stores(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 0);
+
     --PROCEDURE add_locations(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER); -- Optioneel: niet apart gebruiken
-    PROCEDURE add_stores(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 100000);
+
+    -- Bewijzen
+    PROCEDURE ADD_S1_ALL(p_amount_abc IN PLS_INTEGER, p_amount_offers IN PLS_INTEGER);
 
 END;
