@@ -160,21 +160,6 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
         add_new_offer(lookup_delhaizeshop('SUPER INDO MAMPANG'), lookup_product('chicken breast'), TO_DATE('2024-03-19', 'YYYY-MM-DD'), null, 1, 2.49, TO_DATE('2024-03-19', 'YYYY-MM-DD') + 14);
     END fill_tables_S1;
 
-    PROCEDURE TESTFILL
-        IS
-    BEGIN
-        add_new_location('Main St', '123', 'Townsville', 'USA', NULL);
-        add_new_location('Maple Ave', '456', 'Villageburg', 'Canada', NULL);
-        add_new_location('Oak St', '789', 'Cityville', 'UK', NULL);
-        add_new_location('Palm St', '321', 'Sunnytown', 'Australia', 'Apt 1');
-        add_new_location('Cedar Rd', '654', 'Forestville', 'USA', NULL);
-        add_new_location('Rue Montoyer', '75', 'Brussels', 'Belgium', '1000');
-        add_new_location('Koningin Astridplein', '27', 'Antwerp', 'Belgium', '2018');
-        add_new_location('Rue Aldringen', '5-7', 'Luxembourg', 'Luxembourg', '1118');
-        add_new_location('Bulevardul Unirii', '54', 'Bucharest', 'Romania', '030833');
-        add_new_location('Jl. Mampang Prapatan', '15', 'Jakarta', 'Indonesia', '12790');
-        add_new_delhaizeshop(LOOKUP_LOCATION('Luxembourg', 'Luxembourg', 'Rue Aldringen', '5-7'), 'SHOP & GO DELHAIZE CENTRAAL STATION', '+3232338200', 'https://www.facebook.com/Shop-Go-Centraal-Station-Antwerpen-204241786709820/');
-    END TESTFILL;
     PROCEDURE bewijs_M4_S1
         IS
     BEGIN
@@ -183,19 +168,4 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
     END;
 END PKG_S1_DELHAIZE;
 
-BEGIN
-    PKG_S1_DELHAIZE.BEWIJS_M4_S1();
-END;
-
-BEGIN
-    PKG_S1_DELHAIZE.EMPTY_TABLES_S1();
-end;
-
-SELECT * FROM LOCATIONS
-
-BEGIN
-    PKG_S1_DELHAIZE.TESTFILL();
-end;
-
-ALTER PACKAGE PKG_S2_DELHAIZE COMPILE BODY;
 

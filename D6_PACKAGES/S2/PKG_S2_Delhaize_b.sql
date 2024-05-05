@@ -274,13 +274,10 @@ CREATE OR REPLACE PACKAGE BODY PKG_S2_DELHAIZE AS
     END;
 END PKG_S2_DELHAIZE;
 
--- Check invalid
-/*
- SELECT object_name, object_type
-FROM DBA_OBJECTS
-WHERE status = 'INVALID'
-  AND owner = 'PROJECT';
- */
+BEGIN
+    PKG_S2_DELHAIZE.EMPTY_TABLES();
+end;
+
 
 -- Testing
 /*
