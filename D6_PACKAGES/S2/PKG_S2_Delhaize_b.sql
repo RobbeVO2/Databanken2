@@ -1,6 +1,4 @@
 CREATE OR REPLACE PACKAGE BODY PKG_S2_DELHAIZE AS
-
-    -- == Delete tables with trunc == --
     PROCEDURE EMPTY_TABLES
         IS
     BEGIN
@@ -48,79 +46,20 @@ CREATE OR REPLACE PACKAGE BODY PKG_S2_DELHAIZE AS
         p_err_description IN VARCHAR)
         RETURN NUMBER
         IS
-        v_id NUMBER;
+        v_id    NUMBER;
         v_query VARCHAR(500) := 'SELECT ' || p_id_name || ' FROM ' || p_table_name || ' ' || p_where;
     BEGIN
         DBMS_OUTPUT.PUT_LINE('Generic lookup query: ' || v_query);
         EXECUTE IMMEDIATE v_query INTO v_id;
         RETURN v_id;
     EXCEPTION
-        WHEN OTHERS THEN
-            RAISE_APPLICATION_ERROR(-20003, p_err_description || ': ' || SQLERRM|| ' (row count = ' || SQL%ROWCOUNT || ')');
+        WHEN NO_DATA_FOUND THEN
+            RAISE_APPLICATION_ERROR(-20000, p_err_description || ' not found');
+            RETURN NULL;
+        WHEN TOO_MANY_ROWS THEN
+            RAISE_APPLICATION_ERROR(-20001, p_err_description || ' has ' || SQL%ROWCOUNT || ' matches');
             RETURN NULL;
     END generic_lookup;
-
-    FUNCTION lookup_transaction(
-        p_email IN CUSTOMERS.EMAIL%TYPE,
-        p_date IN TRANSACTIONS.TRANSACTIONDATE%TYPE
-    ) RETURN TRANSACTIONS.TRANSACTIONID%TYPE
-        IS
-        v_customer_id CUSTOMERS.CUSTOMERID%TYPE;
-        v_transaction_id TRANSACTIONS.TRANSACTIONID%TYPE;
-    BEGIN
-        SELECT CUSTOMERID
-        INTO v_customer_id
-        FROM CUSTOMERS
-        WHERE EMAIL=p_email;
-
-        SELECT TRANSACTIONID
-        INTO v_transaction_id
-        FROM TRANSACTIONS
-        WHERE CUSTOMERID=v_customer_id AND TRANSACTIONDATE=p_date;
-
-        RETURN v_transaction_id;
-    END;
-
-    FUNCTION lookup_offer (
-        p_product_name IN PRODUCTS.NAME%TYPE,
-        p_shop_name IN DELHAIZESHOPS.NAME%TYPE,
-        p_start_date IN OFFERS.STARTDATE%TYPE
-    ) RETURN OFFERS%rowtype
-        IS
-        v_offer OFFERS%rowtype;
-    BEGIN
-        SELECT O.*
-        INTO v_offer
-        FROM OFFERS O
-                 JOIN DELHAIZESHOPS D on D.SHOPID = O.SHOPID
-                 JOIN PRODUCTS P ON P.PRODUCTID=O.PRODUCTID
-        WHERE lower(P.NAME)=lower(p_product_name) AND lower(D.NAME)=lower(p_shop_name) AND O.STARTDATE=p_start_date;
-
-        RETURN v_offer;
-    END;
-
-    FUNCTION lookup_location(
-        p_city IN LOCATIONS.CITY%TYPE,
-        p_street IN LOCATIONS.STREET%TYPE,
-        p_house_no IN LOCATIONS.HOUSENO%TYPE)
-        RETURN NUMBER
-        IS
-        v_where VARCHAR(400) := 'WHERE CITY=''' || p_city || ''' AND STREET=''' || p_street || ''' AND HOUSENO=' || p_house_no;
-        v_err_description VARCHAR(100) := 'Location with city ' || p_city || ', street ' || p_street || ', house ' || p_house_no;
-    BEGIN
-        RETURN generic_lookup('LOCATIONS', 'LOCATIONID', v_where, v_err_description);
-    END;
-
-    FUNCTION lookup_customer(
-        p_email IN CUSTOMERS.EMAIL%TYPE
-    )
-        RETURN NUMBER
-        IS
-        v_where VARCHAR(400) := 'WHERE EMAIL=''' || p_email || '''';
-        v_err_description VARCHAR(100) := 'Customer with email ' || p_email;
-    BEGIN
-        RETURN generic_lookup('CUSTOMERS', 'CUSTOMERID', v_where, v_err_description);
-    END;
 
     FUNCTION lookup_discount(
         p_percentage DISCOUNTS.DISCOUNTPERCENTAGE%TYPE,
@@ -132,10 +71,45 @@ CREATE OR REPLACE PACKAGE BODY PKG_S2_DELHAIZE AS
         SELECT DISCOUNTID
         INTO v_discount_id
         FROM DISCOUNTS
-        WHERE DISCOUNTPERCENTAGE=p_percentage AND DISCOUNTSTARTSFROMQUANTITY=p_starts_from;
+        WHERE DISCOUNTPERCENTAGE = p_percentage
+          AND DISCOUNTSTARTSFROMQUANTITY = p_starts_from;
 
         RETURN v_discount_id;
-    EXCEPTION WHEN NO_DATA_FOUND THEN RETURN NULL;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN RETURN NULL;
+    END;
+
+    FUNCTION lookup_transaction(
+        p_email IN CUSTOMERS.EMAIL%TYPE,
+        p_date IN TRANSACTIONS.TRANSACTIONDATE%TYPE
+    ) RETURN TRANSACTIONS.TRANSACTIONID%TYPE
+        IS
+        v_customer_id    CUSTOMERS.CUSTOMERID%TYPE;
+        v_transaction_id TRANSACTIONS.TRANSACTIONID%TYPE;
+    BEGIN
+        SELECT CUSTOMERID
+        INTO v_customer_id
+        FROM CUSTOMERS
+        WHERE EMAIL = p_email;
+
+        SELECT TRANSACTIONID
+        INTO v_transaction_id
+        FROM TRANSACTIONS
+        WHERE CUSTOMERID = v_customer_id
+          AND TRANSACTIONDATE = p_date;
+
+        RETURN v_transaction_id;
+    END;
+
+    FUNCTION lookup_customer(
+        p_email IN CUSTOMERS.EMAIL%TYPE
+    )
+        RETURN NUMBER
+        IS
+        v_where           VARCHAR(400) := 'WHERE EMAIL=''' || p_email || '''';
+        v_err_description VARCHAR(100) := 'Customer with email ' || p_email;
+    BEGIN
+        RETURN generic_lookup('CUSTOMERS', 'CUSTOMERID', v_where, v_err_description);
     END;
 
     PROCEDURE add_item(
@@ -151,15 +125,18 @@ CREATE OR REPLACE PACKAGE BODY PKG_S2_DELHAIZE AS
     )
         IS
         v_transaction_id TRANSACTIONS.TRANSACTIONID%TYPE;
-        v_offer OFFERS%rowtype;
-        v_discount_id DISCOUNTS.DISCOUNTID%TYPE;
+        v_discount_id    DISCOUNTS.DISCOUNTID%TYPE;
+        v_shop_id        DELHAIZESHOPS.SHOPID%TYPE;
+        v_product_id     PRODUCTS.PRODUCTID%TYPE;
     BEGIN
         v_transaction_id := lookup_transaction(p_customer_email, p_transaction_date);
-        v_offer := lookup_offer(p_product_name, p_shop_name, p_offers_start_date);
         v_discount_id := lookup_discount(p_discount_percentage, p_discount_start_quantity);
+        v_shop_id := PKG_S1_DELHAIZE.LOOKUP_DELHAIZESHOP(p_shop_name);
+        v_product_id := PKG_S1_DELHAIZE.LOOKUP_PRODUCT(p_product_name);
 
         INSERT INTO items (transactionId, productId, shopId, startDate, discountId, warrantyInfo, expirationDate)
-        VALUES (v_transaction_id, v_offer.PRODUCTID, v_offer.SHOPID, v_offer.STARTDATE, v_discount_id, p_warranty_info, p_expiration_date);
+        VALUES (v_transaction_id, v_product_id, v_shop_id, p_offers_start_date, v_discount_id, p_warranty_info,
+                p_expiration_date);
         DBMS_OUTPUT.PUT_LINE('Adding Item');
     END;
 
@@ -171,7 +148,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_S2_DELHAIZE AS
         v_customer_id TRANSACTIONS.CUSTOMERID%TYPE;
     BEGIN
         v_customer_id := lookup_customer(p_customer_email);
-        INSERT INTO transactions (CUSTOMERID, transactionDate) VALUES(v_customer_id, p_transaction_date);
+        INSERT INTO transactions (CUSTOMERID, transactionDate) VALUES (v_customer_id, p_transaction_date);
     END;
 
     PROCEDURE add_discount(
@@ -196,6 +173,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_S2_DELHAIZE AS
         p_birth_date IN CUSTOMERS.BIRTHDATE%TYPE,
         p_tel_validated IN CUSTOMERS.TELVALIDATED%TYPE,
         p_email_validated IN CUSTOMERS.EMAILVALIDATED%TYPE,
+        p_location_country IN LOCATIONS.COUNTRY%TYPE,
         p_location_city IN LOCATIONS.CITY%TYPE,
         p_location_street IN LOCATIONS.STREET%TYPE,
         p_location_house_no IN LOCATIONS.HOUSENO%TYPE
@@ -203,21 +181,27 @@ CREATE OR REPLACE PACKAGE BODY PKG_S2_DELHAIZE AS
         IS
         v_location_id LOCATIONS.LOCATIONID%TYPE;
     BEGIN
-        v_location_id := lookup_location(p_location_city, p_location_street, p_location_house_no);
-        INSERT INTO CUSTOMERS (EMAIL, CUSTOMERPOINTS, PASSWORD, TITLE, FIRSTNAME, LASTNAME, PHONENUMBER, BIRTHDATE, TELVALIDATED, EMAILVALIDATED, LOCATIONID)
-        VALUES (p_email, p_customer_points, p_password, p_title, p_firstname, p_lastname, p_phone_number, p_birth_date, p_tel_validated, p_email_validated, v_location_id);
+        v_location_id := PKG_S1_DELHAIZE.LOOKUP_LOCATION(p_location_country, p_location_city, p_location_street, p_location_house_no);
+        INSERT INTO CUSTOMERS (EMAIL, CUSTOMERPOINTS, PASSWORD, TITLE, FIRSTNAME, LASTNAME, PHONENUMBER, BIRTHDATE,
+                               TELVALIDATED, EMAILVALIDATED, LOCATIONID)
+        VALUES (p_email, p_customer_points, p_password, p_title, p_firstname, p_lastname, p_phone_number, p_birth_date,
+                p_tel_validated, p_email_validated, v_location_id);
     END;
-
 
 
     PROCEDURE fill_customers
         IS
     BEGIN
-        add_customer('john@example.com', 100, 'Password1', 'Mr', 'John', 'Doe', '123456789', TO_DATE('1990-05-15', 'YYYY-MM-DD'), 'Y', 'Y', 'Townsville', 'Main St', 123);
-        add_customer('jane@example.com', 150, 'Password2', 'Mrs', 'Jane', 'Smith', '987654321', TO_DATE('1985-10-20', 'YYYY-MM-DD'), 'Y', 'Y','Villageburg', 'Maple Ave', 456);
-        add_customer('bob@example.com', 75, 'Password3', 'Dr', 'Bob', 'Johnson', NULL, TO_DATE('1975-08-10', 'YYYY-MM-DD'), 'N', 'Y','Cityville', 'Oak St', 789);
-        add_customer('alice@example.com', 200, 'Password4', 'Mrs', 'Alice', 'Williams', '555111222', TO_DATE('1982-03-25', 'YYYY-MM-DD'), 'Y', 'Y', 'Sunnytown', 'Palm St', 321);
-        add_customer('sam@example.com', 50, 'Password5', 'Mr', 'Sam', 'Brown', '333444555', TO_DATE('1995-12-03', 'YYYY-MM-DD'), 'Y', 'N','Forestville', 'Cedar Rd', 654);
+        add_customer('john@example.com', 100, 'Password1', 'Mr', 'John', 'Doe', '123456789',
+                     TO_DATE('1990-05-15', 'YYYY-MM-DD'), 'Y', 'Y', 'USA', 'Townsville', 'Main St', '123');
+        add_customer('jane@example.com', 150, 'Password2', 'Mrs', 'Jane', 'Smith', '987654321',
+                     TO_DATE('1985-10-20', 'YYYY-MM-DD'), 'Y', 'Y', 'Canada', 'Villageburg', 'Maple Ave', '456');
+        add_customer('bob@example.com', 75, 'Password3', 'Dr', 'Bob', 'Johnson', NULL,
+                     TO_DATE('1975-08-10', 'YYYY-MM-DD'), 'N', 'Y', 'UK', 'Cityville', 'Oak St', '789');
+        add_customer('alice@example.com', 200, 'Password4', 'Mrs', 'Alice', 'Williams', '555111222',
+                     TO_DATE('1982-03-25', 'YYYY-MM-DD'), 'Y', 'Y', 'Australia', 'Sunnytown', 'Palm St', '321');
+        add_customer('sam@example.com', 50, 'Password5', 'Mr', 'Sam', 'Brown', '333444555',
+                     TO_DATE('1995-12-03', 'YYYY-MM-DD'), 'Y', 'N', 'USA', 'Forestville', 'Cedar Rd', '654');
     END;
 
     PROCEDURE fill_transactions
@@ -243,16 +227,33 @@ CREATE OR REPLACE PACKAGE BODY PKG_S2_DELHAIZE AS
     PROCEDURE fill_items
         IS
     BEGIN
-        add_item('john@example.com', TO_DATE('2024-03-01', 'YYYY-MM-DD'), 'jonagold apple', 'SHOP & GO DELHAIZE EU PARLIAMENT', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 100, 3, 'No warranty available', TO_DATE('2024-04-25', 'YYYY-MM-DD'));
-        add_item('john@example.com', TO_DATE('2024-03-01', 'YYYY-MM-DD'), 'Fyffes Banana', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 75, 4, '5 days full warranty', TO_DATE('2024-04-23', 'YYYY-MM-DD'));
-        add_item('john@example.com', TO_DATE('2024-03-01', 'YYYY-MM-DD'), 'pink lady Apple', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 100, 3, '7 days full warranty', TO_DATE('2024-04-19', 'YYYY-MM-DD'));
-        add_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'pink lady Apple', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 75, 4, '7 days full warranty', TO_DATE('2024-04-21', 'YYYY-MM-DD'));
-        add_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'Actimel Milk', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 30, 2, 'No warranty available', TO_DATE('2024-05-03', 'YYYY-MM-DD'));
-        add_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'Actimel Milk', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 50, 3, 'No-fault warranty protection for accidental damage', TO_DATE('2024-04-23', 'YYYY-MM-DD'));
-        add_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 100, 3, 'No warranty available', TO_DATE('2024-04-24', 'YYYY-MM-DD'));
-        add_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 50, 3, 'Warranty extends to original purchaser only', TO_DATE('2024-04-25', 'YYYY-MM-DD'));
-        add_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 50, 3, 'Warranty extends to original purchaser only', TO_DATE('2024-04-28', 'YYYY-MM-DD'));
-
+        add_item('john@example.com', TO_DATE('2024-03-01', 'YYYY-MM-DD'), 'jonagold apple',
+                 'SHOP & GO DELHAIZE EU PARLIAMENT', TO_DATE('2024-03-19', 'YYYY-MM-DD'), 100, 3,
+                 'No warranty available', TO_DATE('2024-04-25', 'YYYY-MM-DD'));
+        add_item('john@example.com', TO_DATE('2024-03-01', 'YYYY-MM-DD'), 'Fyffes Banana', 'Super Indo Mampang',
+                 TO_DATE('2024-03-19', 'YYYY-MM-DD'), 75, 4, '5 days full warranty',
+                 TO_DATE('2024-04-23', 'YYYY-MM-DD'));
+        add_item('john@example.com', TO_DATE('2024-03-01', 'YYYY-MM-DD'), 'pink lady Apple', 'Super Indo Mampang',
+                 TO_DATE('2024-03-19', 'YYYY-MM-DD'), 100, 3, '7 days full warranty',
+                 TO_DATE('2024-04-19', 'YYYY-MM-DD'));
+        add_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'pink lady Apple', 'Super Indo Mampang',
+                 TO_DATE('2024-03-19', 'YYYY-MM-DD'), 75, 4, '7 days full warranty',
+                 TO_DATE('2024-04-21', 'YYYY-MM-DD'));
+        add_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'Actimel Milk', 'Super Indo Mampang',
+                 TO_DATE('2024-03-19', 'YYYY-MM-DD'), 30, 2, 'No warranty available',
+                 TO_DATE('2024-05-03', 'YYYY-MM-DD'));
+        add_item('jane@example.com', TO_DATE('2024-03-02', 'YYYY-MM-DD'), 'Actimel Milk', 'Super Indo Mampang',
+                 TO_DATE('2024-03-19', 'YYYY-MM-DD'), 50, 3, 'No-fault warranty protection for accidental damage',
+                 TO_DATE('2024-04-23', 'YYYY-MM-DD'));
+        add_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang',
+                 TO_DATE('2024-03-19', 'YYYY-MM-DD'), 100, 3, 'No warranty available',
+                 TO_DATE('2024-04-24', 'YYYY-MM-DD'));
+        add_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang',
+                 TO_DATE('2024-03-19', 'YYYY-MM-DD'), 50, 3, 'Warranty extends to original purchaser only',
+                 TO_DATE('2024-04-25', 'YYYY-MM-DD'));
+        add_item('bob@example.com', TO_DATE('2024-03-03', 'YYYY-MM-DD'), 'Chicken Breast', 'Super Indo Mampang',
+                 TO_DATE('2024-03-19', 'YYYY-MM-DD'), 50, 3, 'Warranty extends to original purchaser only',
+                 TO_DATE('2024-04-28', 'YYYY-MM-DD'));
     END;
 
     PROCEDURE FILL_TABLES
@@ -268,32 +269,44 @@ CREATE OR REPLACE PACKAGE BODY PKG_S2_DELHAIZE AS
     PROCEDURE bewijs_M4_S2
         IS
     BEGIN
-        EMPTY_TABLES();
-        FILL_TABLES();
+        empty_tables();
+        fill_tables();
     END;
-
 END PKG_S2_DELHAIZE;
 
--- Check invalid
-/*
- SELECT object_name, object_type
-FROM DBA_OBJECTS
-WHERE status = 'INVALID'
-  AND owner = 'PROJECT';
- */
+BEGIN
+    PKG_S2_DELHAIZE.EMPTY_TABLES();
+end;
+
 
 -- Testing
 /*
 
+<<<<<<< HEAD
+=======
 
 
+>>>>>>> 0cfbd9606bc7351a5afe624cc853563fd56aa80e
 DECLARE
 BEGIN
     PKG_S2_DELHAIZE.EMPTY_TABLES();
     PKG_S2_DELHAIZE.FILL_TABLES();
 END;
 
+<<<<<<< HEAD
+DECLARE
+    v_id NUMBER;
+BEGIN
+    v_id := lookup_customer('john@example.com');
+    DBMS_OUTPUT.PUT_LINE('Id = ' || v_id);
+end;
 
+ */
+
+/*
+=======
+
+>>>>>>> 0cfbd9606bc7351a5afe624cc853563fd56aa80e
 TABLE CHECKS
 SELECT * FROM ITEMS;
 SELECT * FROM CUSTOMERS;
