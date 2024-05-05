@@ -8,6 +8,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
         EXECUTE IMMEDIATE 'ALTER TABLE OFFERS DISABLE CONSTRAINT PROMO_OFFERS_FK';
 
         -- Truncate
+        EXECUTE IMMEDIATE 'TRUNCATE TABLE LOCATIONS';
         EXECUTE IMMEDIATE 'TRUNCATE TABLE DELHAIZESHOPS';
         EXECUTE IMMEDIATE 'TRUNCATE TABLE OFFERS';
         EXECUTE IMMEDIATE 'TRUNCATE TABLE PRODUCTS';
@@ -107,6 +108,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
           AND lower(CITY) = lower(p_city)
           AND lower(STREET) = lower(p_street)
           AND lower(HOUSENO) = lower(p_houseNo);
+        RETURN l_id;
     END lookup_location;
 
     /*FUNCTION give_random_delhaizeshop RETURN VARCHAR2 IS
@@ -143,8 +145,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
         add_new_product(2.49, 'Tiger Bread', 1, null, 'Delhaize De Leeuw', 'D', 'loaf');
         add_new_product(5.99, 'Chicken Breast', 0.5, 'tender and juicy chicken breast', 'Delhaize De Leeuw', 'C', 'kg');
         add_new_delhaizeshop(LOOKUP_LOCATION('belgium', 'brussels', 'rue montoyer', '75'), 'SHOP & GO DELHAIZE EU PARLIAMENT', '+32494328274', null);
-        add_new_delhaizeshop(LOOKUP_LOCATION('belgium', 'antwerp', 'Rue Aldringen', '5-7'), 'SHOP & GO DELHAIZE CENTRAAL STATION', '+3232338200', 'https://www.facebook.com/Shop-Go-Centraal-Station-Antwerpen-204241786709820/');
-        add_new_delhaizeshop(LOOKUP_LOCATION('luxembourg', 'luxembourg', 'koningin astridplein', '27'), 'PROXY INT DELHAIZE HAMILIUS', '+352262724', 'https://www.facebook.com/Delhaize.lu');
+        add_new_delhaizeshop(LOOKUP_LOCATION('luxembourg', 'luxembourg', 'Rue Aldringen', '5-7'), 'SHOP & GO DELHAIZE CENTRAAL STATION', '+3232338200', 'https://www.facebook.com/Shop-Go-Centraal-Station-Antwerpen-204241786709820/');
+        add_new_delhaizeshop(LOOKUP_LOCATION('belgium', 'antwerp', 'koningin astridplein', '27'), 'PROXY INT DELHAIZE HAMILIUS', '+352262724', 'https://www.facebook.com/Delhaize.lu');
         add_new_delhaizeshop(LOOKUP_LOCATION('romania', 'bucharest', 'bulevardul unirii', '54'), 'Mega Image Unirii', '+4031623456', null);
         add_new_delhaizeshop(LOOKUP_LOCATION('indonesia', 'jakarta', 'Jl. Mampang Prapatan', '15'), 'Super Indo Mampang', '+62217946253', null);
         add_new_offer(lookup_delhaizeshop('SHOP & GO DELHAIZE EU PARLIAMENT'), lookup_product('jonagold apple'), TO_DATE('2024-03-19', 'YYYY-MM-DD'), lookup_promo('Apples: Buy 2 or more, Get 20% off'), 6, 1.98, TO_DATE('2024-03-19', 'YYYY-MM-DD') + 14);
@@ -158,6 +160,21 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
         add_new_offer(lookup_delhaizeshop('SUPER INDO MAMPANG'), lookup_product('chicken breast'), TO_DATE('2024-03-19', 'YYYY-MM-DD'), null, 1, 2.49, TO_DATE('2024-03-19', 'YYYY-MM-DD') + 14);
     END fill_tables_S1;
 
+    PROCEDURE TESTFILL
+        IS
+    BEGIN
+        add_new_location('Main St', '123', 'Townsville', 'USA', NULL);
+        add_new_location('Maple Ave', '456', 'Villageburg', 'Canada', NULL);
+        add_new_location('Oak St', '789', 'Cityville', 'UK', NULL);
+        add_new_location('Palm St', '321', 'Sunnytown', 'Australia', 'Apt 1');
+        add_new_location('Cedar Rd', '654', 'Forestville', 'USA', NULL);
+        add_new_location('Rue Montoyer', '75', 'Brussels', 'Belgium', '1000');
+        add_new_location('Koningin Astridplein', '27', 'Antwerp', 'Belgium', '2018');
+        add_new_location('Rue Aldringen', '5-7', 'Luxembourg', 'Luxembourg', '1118');
+        add_new_location('Bulevardul Unirii', '54', 'Bucharest', 'Romania', '030833');
+        add_new_location('Jl. Mampang Prapatan', '15', 'Jakarta', 'Indonesia', '12790');
+        add_new_delhaizeshop(LOOKUP_LOCATION('Luxembourg', 'Luxembourg', 'Rue Aldringen', '5-7'), 'SHOP & GO DELHAIZE CENTRAAL STATION', '+3232338200', 'https://www.facebook.com/Shop-Go-Centraal-Station-Antwerpen-204241786709820/');
+    END TESTFILL;
     PROCEDURE bewijs_M4_S1
         IS
     BEGIN
@@ -165,4 +182,20 @@ CREATE OR REPLACE PACKAGE BODY PKG_S1_DELHAIZE AS
         FILL_TABLES_S1();
     END;
 END PKG_S1_DELHAIZE;
+
+BEGIN
+    PKG_S1_DELHAIZE.BEWIJS_M4_S1();
+END;
+
+BEGIN
+    PKG_S1_DELHAIZE.EMPTY_TABLES_S1();
+end;
+
+SELECT * FROM LOCATIONS
+
+BEGIN
+    PKG_S1_DELHAIZE.TESTFILL();
+end;
+
+ALTER PACKAGE PKG_S2_DELHAIZE COMPILE BODY;
 
