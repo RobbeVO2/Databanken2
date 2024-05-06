@@ -59,6 +59,7 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
                                 productId INTEGER,
                                 startDate DATE,
                                 promoId INTEGER,
+                                special_condition VARCHAR2(100),
                                 quantity INTEGER,
                                 price NUMBER(8, 2),
                                 endDate DATE

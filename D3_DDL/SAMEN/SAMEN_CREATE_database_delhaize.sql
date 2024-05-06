@@ -59,6 +59,7 @@ CREATE TABLE Offers (
                         shopId INTEGER NOT NULL,
                         productId INTEGER NOT NULL,
                         startDate DATE NOT NULL,
+                        special_condition VARCHAR2(100),
                         promoId INTEGER,
                         quantity INTEGER NOT NULL,
                         price NUMBER(8, 2) NOT NULL,
