@@ -29,6 +29,13 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
             'Saudi Arabia',     'Egypt',    'Pakistan',     'Iran',             'Vietnam',  'Philippines',  'Bangladesh',   'Thailand', 'Colombia',     'Ukraine'
         );
 
+    TYPE t_customer_data IS RECORD
+                            (
+                                CUSTOMERID PLS_INTEGER,
+                                BIRTHDATE DATE
+                            );
+    TYPE t_customer_data_list IS TABLE OF t_customer_data;
+
     -- =============================
     -- == Timestamp ==
     -- =============================
@@ -565,137 +572,139 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         add_offers(p_amount_offers, v_shop_ids, v_product_ids, v_promo_ids);
     END;
 
+
+    PROCEDURE add_locations(p_amount IN PLS_INTEGER, p_location_id_list OUT T_INT_LIST) IS
+        v_location_buffer T_LOCATION_LIST := T_LOCATION_LIST();
+        v_location_basic_list T_LOCATION_BASIC_LIST := T_LOCATION_BASIC_LIST();
+    BEGIN
+        v_location_buffer.extend(p_amount);
+        v_location_basic_list.extend(p_amount);
+
+        p_location_id_list := T_INT_LIST();
+        p_location_id_list.extend(p_amount);
+
+        add_location_batch(p_amount, v_location_buffer, v_location_basic_list);
+        log_timestamp('Locations added');
+
+        FOR i IN 1..p_amount LOOP
+            p_location_id_list(i) := v_location_basic_list(i).LOCATIONID;
+        end loop;
+        log_timestamp('Location IDs converted');
+    END;
+
+    PROCEDURE add_customers(p_amount IN PLS_INTEGER, p_location_ids IN T_INT_LIST, p_data OUT t_customer_data_list) IS
+        v_customer_buffer T_CUSTOMER_LIST := T_CUSTOMER_LIST();
+    BEGIN
+        p_data := t_customer_data_list();
+        v_customer_buffer.extend(p_amount);
+        p_data.extend(p_amount);
+
+        FOR i IN 1..p_amount LOOP
+                v_customer_buffer(i) := random_customer(p_location_ids(i));
+            end loop;
+        log_timestamp('Customers generated');
+
+        FORALL i IN 1..p_amount
+            INSERT INTO CUSTOMERS(EMAIL, CUSTOMERPOINTS, PASSWORD, TITLE, FIRSTNAME, LASTNAME, PHONENUMBER, BIRTHDATE, TELVALIDATED, EMAILVALIDATED, LOCATIONID)
+            VALUES (
+                       v_customer_buffer(i).EMAIL,
+                       v_customer_buffer(i).CUSTOMERPOINTS,
+                       v_customer_buffer(i).PASSWORD,
+                       v_customer_buffer(i).TITLE,
+                       v_customer_buffer(i).FIRSTNAME,
+                       v_customer_buffer(i).LASTNAME,
+                       v_customer_buffer(i).PHONENUMBER,
+                       v_customer_buffer(i).BIRTHDATE,
+                       v_customer_buffer(i).TELVALIDATED,
+                       v_customer_buffer(i).EMAILVALIDATED,
+                       v_customer_buffer(i).LOCATIONID
+                   )
+            RETURNING CUSTOMERID,BIRTHDATE BULK COLLECT INTO p_data;
+        log_timestamp('Customers Inserted');
+    END;
+
+    PROCEDURE add_transactions_for_customers(p_transactions_per_customer IN PLS_INTEGER, p_customers IN PLS_INTEGER, p_customer_data IN t_customer_data_list, p_transaction_ids OUT T_INT_LIST)
+    IS
+        v_transaction_buffer T_TRANSACTION_LIST := T_TRANSACTION_LIST();
+    BEGIN
+        p_transaction_ids := T_INT_LIST();
+        p_transaction_ids.extend(p_transactions_per_customer * p_customers);
+        v_transaction_buffer.extend(p_transactions_per_customer * p_customers);
+
+        FOR i IN 1..p_customers LOOP
+                FOR j in 1..p_transactions_per_customer LOOP
+                        v_transaction_buffer(p_transactions_per_customer * (i-1) + j) := random_transaction(p_customer_data(i).CUSTOMERID, p_customer_data(i).BIRTHDATE);
+                    end loop;
+            end loop;
+        log_timestamp('Transactions Generated');
+
+        FORALL i IN 1..(p_customers*p_transactions_per_customer)
+            INSERT INTO TRANSACTIONS(customerid, transactiondate) VALUES (v_transaction_buffer(i).CUSTOMERID, v_transaction_buffer(i).TRANSACTIONDATE)
+            RETURNING TRANSACTIONID BULK COLLECT INTO p_transaction_ids;
+        log_timestamp('Transactions Inserted');
+    end;
+
+    PROCEDURE  add_items_for_transactions(p_items_per_transaction IN PLS_INTEGER, p_amount_of_transactions IN PLS_INTEGER, p_transaction_ids IN T_INT_LIST) IS
+        v_discount_id_list T_INT_LIST := T_INT_LIST();
+        v_offer_buffer T_OFFER_BASIC_LIST := T_OFFER_BASIC_LIST();
+        v_item_buffer T_ITEM_LIST := T_ITEM_LIST();
+    BEGIN
+        v_item_buffer.extend(p_items_per_transaction * p_amount_of_transactions);
+
+
+        SELECT PRODUCTID,SHOPID,STARTDATE BULK COLLECT INTO v_offer_buffer FROM OFFERS;
+        SELECT DISCOUNTID BULK COLLECT INTO v_discount_id_list FROM DISCOUNTS;
+        log_timestamp('Offers and discount select');
+
+
+        FOR i IN 1..p_amount_of_transactions LOOP
+            FOR j in 1..p_items_per_transaction LOOP
+                v_item_buffer(p_items_per_transaction * (i-1) + j)
+                    := random_item(p_transaction_ids(i), v_offer_buffer, v_discount_id_list);
+            end loop;
+        end loop;
+        log_timestamp('Items Generated');
+
+
+        FORALL i IN 1..(p_amount_of_transactions*p_items_per_transaction)
+            INSERT INTO  ITEMS(TRANSACTIONID, PRODUCTID, SHOPID, STARTDATE, DISCOUNTID, EXPIRATIONDATE, WARRANTYINFO) VALUES
+                (
+                    v_item_buffer(i).TRANSACTIONID,
+                    v_item_buffer(i).PRODUCTID,
+                    v_item_buffer(i).SHOPID,
+                    v_item_buffer(i).STARTDATE,
+                    v_item_buffer(i).DISCOUNTID,
+                    v_item_buffer(i).EXPIRATIONDATE,
+                    v_item_buffer(i).WARRANTYINFO
+                );
+        log_timestamp('Items Inserted');
+    END;
+
     PROCEDURE ADD_S2_ALL(
         p_customers IN PLS_INTEGER,
         p_transactions_per_customer IN PLS_INTEGER,
         p_items_per_transaction IN PLS_INTEGER
     ) IS
-        TYPE t_customer_data IS RECORD
-            (
-                CUSTOMERID PLS_INTEGER,
-                BIRTHDATE DATE
-            );
-        TYPE t_customer_data_list IS TABLE OF t_customer_data;
-
-        v_customer_buffer T_CUSTOMER_LIST := T_CUSTOMER_LIST();
-        v_transaction_buffer T_TRANSACTION_LIST := T_TRANSACTION_LIST();
-        v_item_buffer T_ITEM_LIST := T_ITEM_LIST();
-        v_offer_buffer T_OFFER_BASIC_LIST := T_OFFER_BASIC_LIST();
-        v_location_basic_list T_LOCATION_BASIC_LIST := T_LOCATION_BASIC_LIST();
-        v_location_id_list T_INT_LIST := T_INT_LIST();
-        v_location_PAB T_LOCATION_LIST := T_LOCATION_LIST();
-        v_customer_data_list t_customer_data_list := t_customer_data_list();
+        v_location_id_list T_INT_LIST;
+        v_customer_data_list t_customer_data_list;
         v_transaction_id_list T_INT_LIST := T_INT_LIST();
-        v_discount_id_list T_INT_LIST := T_INT_LIST();
     BEGIN
         DBMS_OUTPUT.PUT_LINE('=====================================');
         log_timestamp('S2 Start');
-        v_customer_buffer.extend(p_customers);
-        v_transaction_buffer.extend(p_transactions_per_customer * p_customers);
-        v_item_buffer.extend(p_items_per_transaction * p_transactions_per_customer * p_customers);
-        v_location_basic_list.extend(p_customers);
-        v_location_PAB.extend(p_customers);
-        v_customer_data_list.extend(p_customers);
+
         v_transaction_id_list.extend(p_transactions_per_customer * p_customers);
         log_timestamp('Bufers generated');
 
         add_discounts(2000);
         log_timestamp('Discounts added');
 
-        SELECT PRODUCTID,SHOPID,STARTDATE BULK COLLECT INTO v_offer_buffer FROM OFFERS;
-        SELECT DISCOUNTID BULK COLLECT INTO v_discount_id_list FROM DISCOUNTS;
-        log_timestamp('Offers and discount select');
-
-        add_location_batch(p_customers, v_location_PAB, v_location_basic_list);
-        log_timestamp('Locations added');
-        v_location_id_list.extend(p_customers);
-        FOR i IN 1..p_customers LOOP
-            v_location_id_list(i) := v_location_basic_list(i).LOCATIONID;
-        end loop;
-        log_timestamp('Discounts converted');
-
-        FOR i IN 1..p_customers LOOP
-            v_customer_buffer(i) := random_customer(v_location_id_list(i));
-        end loop;
-        log_timestamp('Customers generated');
-
-        FORALL i IN 1..p_customers
-        INSERT INTO CUSTOMERS(EMAIL, CUSTOMERPOINTS, PASSWORD, TITLE, FIRSTNAME, LASTNAME, PHONENUMBER, BIRTHDATE, TELVALIDATED, EMAILVALIDATED, LOCATIONID)
-        VALUES (
-                v_customer_buffer(i).EMAIL,
-                v_customer_buffer(i).CUSTOMERPOINTS,
-                v_customer_buffer(i).PASSWORD,
-                v_customer_buffer(i).TITLE,
-                v_customer_buffer(i).FIRSTNAME,
-                v_customer_buffer(i).LASTNAME,
-                v_customer_buffer(i).PHONENUMBER,
-                v_customer_buffer(i).BIRTHDATE,
-                v_customer_buffer(i).TELVALIDATED,
-                v_customer_buffer(i).EMAILVALIDATED,
-                v_customer_buffer(i).LOCATIONID
-               )
-        RETURNING CUSTOMERID,BIRTHDATE BULK COLLECT INTO v_customer_data_list;
-        log_timestamp('Customers Inserted');
-
-        FOR i IN 1..p_customers LOOP
-            FOR j in 1..p_transactions_per_customer LOOP
-                v_transaction_buffer(p_transactions_per_customer * (i-1) + j) := random_transaction(v_customer_data_list(i).CUSTOMERID, v_customer_data_list(i).BIRTHDATE);
-            end loop;
-        end loop;
-        log_timestamp('Transactions Generated');
-
-        FORALL i IN 1..(p_customers*p_transactions_per_customer)
-        INSERT INTO TRANSACTIONS(customerid, transactiondate) VALUES (v_transaction_buffer(i).CUSTOMERID, v_transaction_buffer(i).TRANSACTIONDATE)
-        RETURNING TRANSACTIONID BULK COLLECT INTO v_transaction_id_list;
-        log_timestamp('Transactions Inserted');
-
-
-        FOR i IN 1..p_customers LOOP
-            FOR j in 1..p_transactions_per_customer LOOP
-                FOR k in 1..p_items_per_transaction LOOP
-                    v_item_buffer(p_items_per_transaction * p_transactions_per_customer * (i-1) + p_items_per_transaction * (j-1) + k)
-                        := random_item(v_transaction_id_list(p_transactions_per_customer * (i-1) + j), v_offer_buffer, v_discount_id_list);
-                end loop;
-            end loop;
-        end loop;
-        log_timestamp('Items Generated');
-
-
-        FORALL i IN 1..(p_customers*p_transactions_per_customer*p_items_per_transaction)
-        INSERT INTO  ITEMS(TRANSACTIONID, PRODUCTID, SHOPID, STARTDATE, DISCOUNTID, EXPIRATIONDATE, WARRANTYINFO) VALUES
-        (
-            v_item_buffer(i).TRANSACTIONID,
-            v_item_buffer(i).PRODUCTID,
-            v_item_buffer(i).SHOPID,
-            v_item_buffer(i).STARTDATE,
-            v_item_buffer(i).DISCOUNTID,
-            v_item_buffer(i).EXPIRATIONDATE,
-            v_item_buffer(i).WARRANTYINFO
-        );
-        log_timestamp('Items Inserted');
+        add_locations(p_customers, v_location_id_list);
+        add_customers(p_customers, v_location_id_list, v_customer_data_list);
+        add_transactions_for_customers(p_transactions_per_customer, p_customers, v_customer_data_list, v_transaction_id_list);
+        add_items_for_transactions(p_items_per_transaction, p_customers * p_transactions_per_customer, v_transaction_id_list);
     END;
 
 END;
-
-
-
-
-
-
-
--- Test above functions
-/*
-
-DECLARE
-    v_discount DISCOUNTS%rowtype;
-BEGIN
-    FOR a IN 1..10 LOOP
-        v_discount := random_discount();
-        INSERT INTO DISCOUNTS(DISCOUNTPERCENTAGE, DISCOUNTSTARTSFROMQUANTITY, DISCOUNTISREPEATABLE)
-        VALUES (v_discount.DISCOUNTPERCENTAGE, v_discount.DISCOUNTSTARTSFROMQUANTITY, v_discount.DISCOUNTISREPEATABLE);
-    END LOOP;
-END;
- */
 
 
 
@@ -710,7 +719,7 @@ begin
     EXECUTE IMMEDIATE 'ALTER PACKAGE PKG_SAMEN_DELHAIZE COMPILE BODY';
 end;
 
-DECLARE
+
 BEGIN
     PKG_SAMEN_DELHAIZE.ADD_S1_ALL(3000, 3000, 3000, 40000);
     PKG_SAMEN_DELHAIZE.ADD_S2_ALL(30,30,60);
