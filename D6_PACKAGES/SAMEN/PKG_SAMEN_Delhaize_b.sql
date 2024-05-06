@@ -7,6 +7,9 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     c_store_prefix T_STRING_LIST := T_STRING_LIST('DELHAIZE SHOP & GO', 'DELHAIZE PROXY INT', 'DELHAIZE MAXI', 'DELHAIZE FRESH MARKET', 'DELHAIZE CITY', 'DELHAIZE DISCOUNT', 'DELHAIZE EXPRESS', 'DELHAIZE HYPER', 'DELHAIZE SUPERMARKET', 'DELHAIZE GOURMET');
     c_store_suffix T_STRING_LIST := T_STRING_LIST('City', 'Town', 'Village', 'Plaza', 'Square', 'Market', 'Junction', 'Mall', 'Corner', 'Center', 'Park');
 
+    c_type_options T_STRING_LIST := T_STRING_LIST('Limited ', 'Comprehensive ', 'Extended ', 'Basic ', 'Full ');
+    c_description_options T_STRING_LIST := T_STRING_LIST('Warranty ', 'Guarantee ', 'Coverage ', 'Service Plan ', 'Protection Plan ');
+    c_status_options T_STRING_LIST := T_STRING_LIST('Included', 'Available', 'Not included', 'Optional', 'Expired');
 
     c_street_names T_STRING_LIST := T_STRING_LIST(
             'Maple Avenue',     'Main Street',          'Oak Street',       'Cedar Lane',       'Elm Street',       'Pine Street',      'Sunset Boulevard',
@@ -51,7 +54,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
                EXTRACT (second from (a-b));
     END;
 
-    PROCEDURE log_timestamp(p_text IN VARCHAR2) IS
+    PROCEDURE log_timestamp(p_text IN VARCHAR2, p_amount PLS_INTEGER DEFAULT 0) IS
         v_dt NUMBER;
     BEGIN
         v_dt := timestamp_diff(CURRENT_TIMESTAMP, g_timestamp);
@@ -138,12 +141,9 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     FUNCTION random_warranty
         RETURN VARCHAR2 IS
         v_warranty_days PLS_INTEGER;
-        v_type_options T_STRING_LIST := T_STRING_LIST('Limited ', 'Comprehensive ', 'Extended ', 'Basic ', 'Full ');
-        v_description_options T_STRING_LIST := T_STRING_LIST('Warranty ', 'Guarantee ', 'Coverage ', 'Service Plan ', 'Protection Plan ');
-        v_status_options T_STRING_LIST := T_STRING_LIST('Included', 'Available', 'Not included', 'Optional', 'Expired');
-        v_type VARCHAR2(30) := random_string_from_list(v_type_options);
-        v_description VARCHAR2(30) := random_string_from_list(v_description_options);
-        v_status VARCHAR2(30) := random_string_from_list(v_status_options);
+        v_type VARCHAR2(30) := random_string_from_list(c_type_options);
+        v_description VARCHAR2(30) := random_string_from_list(c_description_options);
+        v_status VARCHAR2(30) := random_string_from_list(c_status_options);
     BEGIN
         v_warranty_days := random_integer(3, 180);
         return (v_warranty_days || '-day ' || v_type || v_description || v_status);
@@ -308,8 +308,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         IS
     BEGIN
         FOR i IN 1..p_amount LOOP
-                v_product_PAB(i) := random_product();
-            END LOOP;
+            v_product_PAB(i) := random_product();
+        END LOOP;
 
         FORALL i IN 1..p_amount
             INSERT INTO PRODUCTS(PRODUCTIONPRICE, NAME, QUANTITY, DESCRIPTION, MANUFACTURER, NUTRISCORE, MEASUREMENTUNIT)
@@ -335,8 +335,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         IS
     BEGIN
         FOR i IN 1..p_amount LOOP
-                PAB(i) := random_offer(p_shop_ids, p_product_ids, p_promo_ids);
-            END LOOP;
+            PAB(i) := random_offer(p_shop_ids, p_product_ids, p_promo_ids);
+        END LOOP;
         log_timestamp('Generating offers');
 
         FORALL i IN 1..p_amount
@@ -355,7 +355,6 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         FORALL i IN 1..p_amount
             INSERT INTO DISCOUNTS(DISCOUNTPERCENTAGE, DISCOUNTSTARTSFROMQUANTITY, DISCOUNTISREPEATABLE)
             VALUES (v_discount_pre_allocated_buffer(i).DISCOUNTPERCENTAGE, v_discount_pre_allocated_buffer(i).DISCOUNTSTARTSFROMQUANTITY, v_discount_pre_allocated_buffer(i).DISCOUNTISREPEATABLE)
-        --RETURNING DISCOUNTID BULK COLLECT INTO v_discount_id_buffer
         ;
     end;
 
@@ -429,8 +428,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_discount_pre_allocated_buffer.extend(v_batch_size);
 
         FOR i IN 1..v_amount_of_full_cycles LOOP
-                add_discount_batch(v_batch_size, v_discount_pre_allocated_buffer);
-            end loop;
+            add_discount_batch(v_batch_size, v_discount_pre_allocated_buffer);
+        end loop;
         IF v_amount_left = 0 THEN RETURN; END IF;
         add_discount_batch(v_amount_left, v_discount_pre_allocated_buffer);
     end;
@@ -725,6 +724,8 @@ BEGIN
     PKG_SAMEN_DELHAIZE.ADD_S2_ALL(30,30,600);
 end;
 
+COMMIT ;
+
 SELECT 'S1-A  : Delhaize_shops' AS table_name, (SELECT COUNT(*) FROM DELHAIZESHOPS) AS table_count FROM DUAL UNION
 SELECT 'S1-B  : Products'                    , (SELECT COUNT(*) FROM PRODUCTS)                     FROM DUAL UNION
 SELECT 'S1-C  : Promos'                      , (SELECT COUNT(*) FROM PROMOS)                       FROM DUAL UNION
@@ -737,5 +738,8 @@ SELECT 'S1_   : Locations'                   , (SELECT COUNT(*) FROM LOCATIONS) 
 
 SELECT 'S1 : Offers' AS table_name  ,(SELECT BYTES/1024/1024 FROM DBA_SEGMENTS WHERE SEGMENT_NAME = 'OFFERS')   AS MB FROM DUAL UNION
 SELECT 'S2 : Items'                 ,(SELECT BYTES/1024/1024 FROM DBA_SEGMENTS WHERE SEGMENT_NAME = 'ITEMS')    AS MB FROM DUAL;
+
+SELECT  * FROM ITEMS;
+
 
 
