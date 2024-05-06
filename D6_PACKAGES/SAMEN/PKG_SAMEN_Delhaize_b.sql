@@ -7,6 +7,19 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     c_store_prefix T_STRING_LIST := T_STRING_LIST('DELHAIZE SHOP & GO', 'DELHAIZE PROXY INT', 'DELHAIZE MAXI', 'DELHAIZE FRESH MARKET', 'DELHAIZE CITY', 'DELHAIZE DISCOUNT', 'DELHAIZE EXPRESS', 'DELHAIZE HYPER', 'DELHAIZE SUPERMARKET', 'DELHAIZE GOURMET');
     c_store_suffix T_STRING_LIST := T_STRING_LIST('City', 'Town', 'Village', 'Plaza', 'Square', 'Market', 'Junction', 'Mall', 'Corner', 'Center', 'Park');
 
+    c_offer_special_conditions T_STRING_LIST := T_STRING_LIST(
+            'Box damaged', 'Open box', 'Missing manual', 'Slight scratch on surface', 'Display model', 'Last one in stock',
+            'Returned item', 'Refurbished', 'Minor cosmetic defect', 'Sample product', 'Expiry date: June 2024',
+            'Missing accessories', 'Dented packaging', 'Floor model', 'Pre-owned', 'Demo unit', 'Missing original packaging',
+            'Imperfect', 'Pre-loved', 'Damaged label', 'Final clearance', 'Damaged during shipping', 'Slightly used',
+            'Limited warranty', 'Missing parts', 'No box', 'No returns', 'No refunds', 'Irregular size','Ex-demo',
+            'Scratched lens', 'Missing batteries', 'Scratched casing', 'Open package', 'Missing tags', 'Irregular color',
+            'Display box', 'Marked down', 'No original packaging', 'Irregular shape', 'Custom order canceled',
+            'Slightly discolored', 'No tags', 'Damaged during handling', 'Broken seal', 'Returned with minor defect',
+            'Open seal', 'Irregular texture', 'Irregular pattern', 'Final sale', 'Irregular fit', 'Irregular material',
+            'Missing cord', 'Irregular weight', 'Irregular finish', 'Irregular flavor', 'Irregular scent', 'Missing lid',
+            'Damaged hinge', 'Missing strap', 'Broken zipper'
+        );
 
     c_street_names T_STRING_LIST := T_STRING_LIST(
             'Maple Avenue',     'Main Street',          'Oak Street',       'Cedar Lane',       'Elm Street',       'Pine Street',      'Sunset Boulevard',
