@@ -101,7 +101,7 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
                                startDate DATE,
                                discountId INTEGER,
                                expirationDate DATE,
-                               warrantyInfo VARCHAR(255)
+                               warrantyInfo VARCHAR(100)
                            );
 
 
@@ -114,6 +114,9 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
     TYPE t_customer_list IS TABLE OF t_customer_rec;
     TYPE t_transaction_list IS TABLE OF t_transaction_rec;
     TYPE t_item_list IS TABLE OF t_item_rec;
+
+    -- Logging
+    PROCEDURE init_table_counts;
 
     -- Random values
     FUNCTION random_integer( p_min IN PLS_INTEGER, p_max IN PLS_INTEGER) RETURN PLS_INTEGER;

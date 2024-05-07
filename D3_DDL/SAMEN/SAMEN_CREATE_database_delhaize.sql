@@ -116,7 +116,7 @@ CREATE TABLE Items (
                         startDate DATE NOT NULL,
                         discountId INTEGER,
                         expirationDate DATE,
-                        warrantyInfo VARCHAR(255),
+                        warrantyInfo VARCHAR(100),
                         CONSTRAINT PK_ITEMS PRIMARY KEY (itemId)
 );
 
