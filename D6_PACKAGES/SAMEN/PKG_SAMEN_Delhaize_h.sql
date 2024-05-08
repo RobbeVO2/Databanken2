@@ -6,7 +6,8 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
     TYPE t_location_basic_info IS RECORD
         (
             locationId INTEGER,
-            city VARCHAR(24)
+            city VARCHAR(24),
+            country VARCHAR2(20)
         );
 
     TYPE t_offer_basic_info IS RECORD
