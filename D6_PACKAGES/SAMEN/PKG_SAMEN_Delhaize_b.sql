@@ -236,7 +236,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     end;
 
     FUNCTION random_phone_number_prefix(p_country IN VARCHAR2) RETURN VARCHAR2 IS
-        v_prefix VARCHAR2;
+        v_prefix VARCHAR2(4);
     BEGIN
         CASE p_country
             WHEN 'United States' THEN v_prefix := '+1';
@@ -276,7 +276,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     END random_phone_number_prefix;
 
     FUNCTION random_phone_number(p_country IN VARCHAR2) RETURN VARCHAR2 IS
-        v_prefix VARCHAR2;
+        v_prefix VARCHAR2(4);
     BEGIN
         v_prefix := random_phone_number_prefix(p_country);
         RETURN v_prefix
