@@ -28,7 +28,7 @@ CREATE TABLE Products (
                         description VARCHAR2(60),
                         manufacturer VARCHAR2(32),
                         nutriScore CHAR(1),
-                        measurementUnit VARCHAR2(8) NOT NULL,
+                        measurementUnit VARCHAR2(12) NOT NULL,
                         CONSTRAINT PK_PRODUCTS PRIMARY KEY (productId),
                         CONSTRAINT PRODUCTS_NUTRI_SCORE_CHECK_IN CHECK (nutriScore IN ('A', 'B', 'C', 'D', 'E'))
 );
