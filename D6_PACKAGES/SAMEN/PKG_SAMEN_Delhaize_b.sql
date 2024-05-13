@@ -40,9 +40,10 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         );
 
     c_countries T_STRING_LIST := T_STRING_LIST(
-            'United States',    'Canada',   'Australia',    'United Kingdom',   'Germany',  'France',       'Italy',        'Spain',    'Japan',        'China',
-            'Brazil',           'India',    'Russia',       'South Africa',     'Mexico',   'Argentina',    'South Korea',  'Turkey',   'Indonesia',    'Nigeria',
-            'Saudi Arabia',     'Egypt',    'Pakistan',     'Iran',             'Vietnam',  'Philippines',  'Bangladesh',   'Thailand', 'Colombia',     'Ukraine'
+            'United States',    'Canada',       'Australia',    'United Kingdom',   'Germany',  'France',       'Italy',        'Spain',    'Japan',        'China',
+            'Brazil',           'India',        'Russia',       'South Africa',     'Mexico',   'Argentina',    'South Korea',  'Turkey',   'Indonesia',    'Nigeria',
+            'Saudi Arabia',     'Egypt',        'Pakistan',     'Iran',             'Vietnam',  'Philippines',  'Bangladesh',   'Thailand', 'Colombia',     'Ukraine',
+            'Belgium',          'Netherlands'
         );
 
     TYPE t_table_count IS RECORD
@@ -234,9 +235,51 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         return (v_warranty_days || '-day ' || v_type || v_description || v_status);
     end;
 
-    FUNCTION random_phone_number RETURN VARCHAR2 IS
+    FUNCTION random_phone_number_prefix(p_country IN VARCHAR2) RETURN VARCHAR2 IS
+        v_prefix VARCHAR2(4);
     BEGIN
-        RETURN '+324'
+        CASE p_country
+            WHEN 'United States' THEN v_prefix := '+1';
+            WHEN 'Canada' THEN v_prefix := '+1';
+            WHEN 'Australia' THEN v_prefix := '+61';
+            WHEN 'United Kingdom' THEN v_prefix := '+44';
+            WHEN 'Germany' THEN v_prefix := '+49';
+            WHEN 'France' THEN v_prefix := '+33';
+            WHEN 'Italy' THEN v_prefix := '+39';
+            WHEN 'Spain' THEN v_prefix := '+34';
+            WHEN 'Japan' THEN v_prefix := '+81';
+            WHEN 'China' THEN v_prefix := '+86';
+            WHEN 'Brazil' THEN v_prefix := '+55';
+            WHEN 'India' THEN v_prefix := '+91';
+            WHEN 'Russia' THEN v_prefix := '+7';
+            WHEN 'South Africa' THEN v_prefix := '+27';
+            WHEN 'Mexico' THEN v_prefix := '+52';
+            WHEN 'Argentina' THEN v_prefix := '+54';
+            WHEN 'South Korea' THEN v_prefix := '+82';
+            WHEN 'Turkey' THEN v_prefix := '+90';
+            WHEN 'Indonesia' THEN v_prefix := '+62';
+            WHEN 'Nigeria' THEN v_prefix := '+234';
+            WHEN 'Saudi Arabia' THEN v_prefix := '+966';
+            WHEN 'Egypt' THEN v_prefix := '+20';
+            WHEN 'Pakistan' THEN v_prefix := '+92';
+            WHEN 'Iran' THEN v_prefix := '+98';
+            WHEN 'Vietnam' THEN v_prefix := '+84';
+            WHEN 'Philippines' THEN v_prefix := '+63';
+            WHEN 'Bangladesh' THEN v_prefix := '+880';
+            WHEN 'Thailand' THEN v_prefix := '+66';
+            WHEN 'Colombia' THEN v_prefix := '+57';
+            WHEN 'Ukraine' THEN v_prefix := '+380';
+            WHEN 'Netherlands' THEN v_prefix := '+31';
+            ELSE v_prefix := '+324';
+            END CASE;
+        RETURN v_prefix;
+    END random_phone_number_prefix;
+
+    FUNCTION random_phone_number(p_country IN VARCHAR2) RETURN VARCHAR2 IS
+        v_prefix VARCHAR2(4);
+    BEGIN
+        v_prefix := random_phone_number_prefix(p_country);
+        RETURN v_prefix
             || TO_CHAR(random_integer(50, 99), '00')
             || TO_CHAR(random_integer(0, 99), '00')
             || TO_CHAR(random_integer(0, 99), '00');
@@ -259,12 +302,12 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     -- == Single Random Rows ==
     -- =============================
 
-    FUNCTION random_customer(p_location_id IN PLS_INTEGER)
+    FUNCTION random_customer(p_location IN T_LOCATION_BASIC_INFO)
     RETURN T_CUSTOMER_REC IS
         v_customer T_CUSTOMER_REC;
     BEGIN
-        v_customer.LOCATIONID := p_location_id;
-        v_customer.PHONENUMBER := random_phone_number();
+        v_customer.LOCATIONID := p_location.locationId;
+        v_customer.PHONENUMBER := random_phone_number(p_location.country);
         v_customer.FIRSTNAME := 'John';
         v_customer.LASTNAME := 'Sample';
         v_customer.PASSWORD := 'sample12345';
@@ -367,7 +410,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_shop T_SHOP_REC;
     BEGIN
         v_shop.LOCATIONID := p_location.LOCATIONID;
-        v_shop.PHONENUMBER := random_phone_number();
+        v_shop.PHONENUMBER := random_phone_number(p_location.COUNTRY);
+
         v_shop.NAME := random_delhaize_name(p_location.CITY);
         v_shop.FACEBOOK := random_facebook_link(p_location.CITY);
         return v_shop;
@@ -460,7 +504,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     PROCEDURE add_location_batch(
         p_amount IN PLS_INTEGER,
         p_location_pre_allocated_buffer IN OUT T_LOCATION_LIST,
-        p_id_buffer IN OUT T_LOCATION_BASIC_LIST
+        p_buffer IN OUT T_LOCATION_BASIC_LIST
     )
         IS
     BEGIN
@@ -479,7 +523,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
                        p_location_pre_allocated_buffer(i).COUNTRY,
                        p_location_pre_allocated_buffer(i).BOXNR
                    )
-            RETURNING LOCATIONID,CITY BULK COLLECT INTO p_id_buffer;
+            RETURNING LOCATIONID,CITY,COUNTRY BULK COLLECT INTO p_buffer;
         log_timestamp_table('Inserting Locations', 'LOCATIONS');
     END;
 
@@ -701,34 +745,35 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     END;
 
 
-    PROCEDURE add_locations(p_amount IN PLS_INTEGER, p_location_id_list OUT T_INT_LIST) IS
+    PROCEDURE add_locations(p_amount IN PLS_INTEGER, p_location_list IN OUT T_LOCATION_BASIC_LIST) IS
         v_location_buffer T_LOCATION_LIST := T_LOCATION_LIST();
         v_location_basic_list T_LOCATION_BASIC_LIST := T_LOCATION_BASIC_LIST();
     BEGIN
         v_location_buffer.extend(p_amount);
         v_location_basic_list.extend(p_amount);
 
-        p_location_id_list := T_INT_LIST();
-        p_location_id_list.extend(p_amount);
+        p_location_list := T_LOCATION_BASIC_LIST();
+        p_location_list.extend(p_amount);
 
         add_location_batch(p_amount, v_location_buffer, v_location_basic_list);
         log_timestamp_table('Locations added', 'LOCATIONS');
 
         FOR i IN 1..p_amount LOOP
-            p_location_id_list(i) := v_location_basic_list(i).LOCATIONID;
+            p_location_list(i) := v_location_basic_list(i);
         end loop;
-        log_timestamp('Location IDs converted');
+        log_timestamp('Locations converted');
     END;
 
-    PROCEDURE add_customers(p_amount IN PLS_INTEGER, p_location_ids IN T_INT_LIST, p_data OUT t_customer_data_list) IS
+    PROCEDURE add_customers(p_amount IN PLS_INTEGER, p_locations IN T_LOCATION_BASIC_LIST, p_data OUT t_customer_data_list) IS
         v_customer_buffer T_CUSTOMER_LIST := T_CUSTOMER_LIST();
+
     BEGIN
         p_data := t_customer_data_list();
         v_customer_buffer.extend(p_amount);
         p_data.extend(p_amount);
 
         FOR i IN 1..p_amount LOOP
-                v_customer_buffer(i) := random_customer(p_location_ids(i));
+                v_customer_buffer(i) := random_customer(p_locations(i));
             end loop;
         log_timestamp('Customers generated');
 
@@ -805,7 +850,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         p_transactions_per_customer IN PLS_INTEGER,
         p_items_per_transaction IN PLS_INTEGER
     ) IS
-        v_location_id_list T_INT_LIST;
+        v_location_basic_list T_LOCATION_BASIC_LIST;
         v_customer_data_list t_customer_data_list;
         v_transaction_id_list T_INT_LIST := T_INT_LIST();
     BEGIN
@@ -818,8 +863,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         add_discounts(2000);
         log_timestamp_table('Discounts added', 'DISCOUNTS');
 
-        add_locations(p_customers, v_location_id_list);
-        add_customers(p_customers, v_location_id_list, v_customer_data_list);
+        add_locations(p_customers, v_location_basic_list);
+        add_customers(p_customers, v_location_basic_list, v_customer_data_list);
         add_transactions_for_customers(p_transactions_per_customer, p_customers, v_customer_data_list, v_transaction_id_list);
         add_items_for_transactions(p_items_per_transaction, p_customers * p_transactions_per_customer, v_transaction_id_list);
     END;

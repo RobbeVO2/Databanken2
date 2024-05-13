@@ -6,7 +6,8 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
     TYPE t_location_basic_info IS RECORD
         (
             locationId INTEGER,
-            city VARCHAR(24)
+            city VARCHAR(24),
+            country VARCHAR2(20)
         );
 
     TYPE t_offer_basic_info IS RECORD
@@ -132,7 +133,7 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
     -- Context-specific random values
     FUNCTION random_warranty RETURN VARCHAR2;
     FUNCTION random_facebook_link(p_name IN VARCHAR2) RETURN VARCHAR2;
-    FUNCTION random_phone_number RETURN VARCHAR2;
+    FUNCTION random_phone_number(p_country IN VARCHAR2) RETURN VARCHAR2;
     FUNCTION random_delhaize_name(p_town_name IN VARCHAR2) RETURN VARCHAR2;
 
 
@@ -143,7 +144,7 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
     FUNCTION random_product RETURN t_product_rec;
     FUNCTION random_promo RETURN T_PROMO_REC;
     FUNCTION random_offer(p_shop_id_list IN T_INT_LIST, p_product_id_list IN T_INT_LIST, p_promo_id_list T_INT_LIST) RETURN T_OFFER_REC;
-    FUNCTION random_customer(p_location_id IN PLS_INTEGER) RETURN T_CUSTOMER_REC;
+    FUNCTION random_customer(p_location IN T_LOCATION_BASIC_INFO) RETURN T_CUSTOMER_REC;
     FUNCTION random_transaction(p_customer_id IN PLS_INTEGER, p_customer_birth_date IN DATE) RETURN T_TRANSACTION_REC;
     FUNCTION random_item(p_transaction_id IN PLS_INTEGER, p_offer_basic_list IN T_OFFER_BASIC_LIST, p_discount_list IN T_INT_LIST) RETURN T_ITEM_REC;
 
