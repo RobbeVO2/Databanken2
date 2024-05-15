@@ -46,11 +46,62 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
             'Belgium',          'Netherlands'
         );
 
-    TYPE t_table_count IS RECORD
-        (
-            TABLENAME VARCHAR2(30),
-            COUNT PLS_INTEGER
+    c_food_description_prefix T_STRING_LIST := T_STRING_LIST(
+            'Crisp', 'Juicy', 'Organic', 'Locally sourced', 'Vibrant colors', 'Farm-fresh',
+            'Creamy', 'Rich', 'Farm-fresh', 'Free-range', 'Calcium-rich', 'Pasture-raised',
+            'Tender', 'Succulent', 'Prime cuts', 'Wild-caught', 'Hormone-free', 'Marbled',
+            'Fluffy', 'Aromatic', 'Freshly baked', 'Artisanal', 'Crispy crust', 'Soft center',
+            'Nutritious', 'Versatile', 'Premium quality', 'Non-GMO', 'Shelf-stable', 'Authentic flavors',
+            'Convenient', 'Quick to prepare', 'Flash-frozen', 'Gourmet selection', 'Preservative-free',
+            'Individually packed',
+            'Refreshing', 'Energizing', 'Pure ingredients', 'Crafted flavors', 'Artisanal brewing', 'Hydrating',
+            'Irresistible', 'Crunchy', 'Indulgent', 'Guilt-free options', 'Handcrafted', 'Bursting with flavor'
         );
+
+    c_non_food_description_prefix T_STRING_LIST := T_STRING_LIST(
+            'Effective', 'Eco-friendly', 'Biodegradable', 'Multi-purpose', 'Fresh scent', 'Gentle on surfaces',
+            'Nourishing', 'Dermatologist-tested', 'Luxurious', 'Hypoallergenic', 'Cruelty-free', 'Restorative'
+        );
+
+    c_food_manufacturers T_STRING_LIST := T_STRING_LIST(
+            'Nestlé', 'Kellogg''s', 'Unilever', 'Kraft Heinz Company', 'General Mills',
+            'Danone', 'Mondelez International', 'Mars, Incorporated', 'PepsiCo', 'The Coca-Cola Company',
+            'Ferrero', 'Conagra Brands', 'Campbell Soup Company', 'The J.M. Smucker Company',
+            'McCormick & Company', 'Cargill', 'Tyson Foods', 'Frito-Lay', 'Barilla Group',
+            'Heineken N.V.', 'Nissin Foods', 'Ocean Spray Cranberries', 'McCain Foods', 'Grupo Bimbo',
+            'Yakult Honsha Co., Ltd.', 'Perdue Farms', 'Dean Foods', 'Dole Food Company', 'Land O''Lakes',
+            'Pinnacle Foods', 'The Hain Celestial Group', 'Suntory', 'Fyffes', 'Snyder''s-Lance',
+            'Wrigley Company', 'Bob Evans Farms', 'Chobani', 'Foster Farms', 'Blue Diamond Growers',
+            'Hormel', 'Diamond Foods', 'Gruma', 'Lancaster Colony', 'WhiteWave Foods', 'Big Heart Pet Brands',
+            'Smucker''s', 'Hormel Foods Corporation', 'Post Holdings', 'Perrier', 'Saputo Inc.', 'Fonterra',
+            'Calbee', 'Kerry Group', 'Orkla Group'
+        );
+
+    c_non_food_manufacturers T_STRING_LIST := T_STRING_LIST(
+            'Procter & Gamble', 'Johnson & Johnson', 'Colgate-Palmolive Company', 'Kimberly-Clark Corporation',
+            'SC Johnson',
+            'Reckitt Benckiser Group', 'L''Oréal', 'The Clorox Company', 'Henkel AG & Co. KGaA', 'Beiersdorf AG',
+            'Church & Dwight', 'Estée Lauder Companies', 'Coty, Inc.', 'Revlon', 'Coty Inc.', 'Avon Products',
+            'Amway', 'Mary Kay Inc.', 'Nu Skin Enterprises', 'Herbalife', 'Tupperware Brands Corporation',
+            'Newell Brands', 'The Yankee Candle Company', 'Spectrum Brands Holdings', 'Inter Parfums',
+            'Elizabeth Arden',
+            'Shiseido', 'Nu Skin Enterprises', 'L Brands', 'Ulta Beauty', 'Sally Beauty Holdings', 'Coty', 'Revlon'
+        );
+
+    c_food_measurement_units T_STRING_LIST := T_STRING_LIST(
+            'Grams', 'Kilograms', 'Milligrams', 'Ounces', 'Pounds',
+            'Liters', 'Milliliters', 'Fluid ounces', 'Gallons',
+            'Pieces', 'Packs', 'Bottles', 'Cans', 'Jars'
+        );
+    c_non_food_measurement_units T_STRING_LIST := T_STRING_LIST(
+            'Kilograms', 'Pieces', 'Packs', 'Bottles', 'Boxes', 'Cartons'
+        );
+
+    TYPE t_table_count IS RECORD
+                          (
+                              TABLENAME VARCHAR2(30),
+                              COUNT     PLS_INTEGER
+                          );
     TYPE t_table_counts IS TABLE OF t_table_count;
 
     c_table_counts t_table_counts := t_table_counts(
@@ -66,10 +117,10 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         );
 
     TYPE t_customer_data IS RECORD
-        (
-            CUSTOMERID PLS_INTEGER,
-            BIRTHDATE DATE
-        );
+                            (
+                                CUSTOMERID PLS_INTEGER,
+                                BIRTHDATE  DATE
+                            );
     TYPE t_customer_data_list IS TABLE OF t_customer_data;
 
     -- =============================
@@ -81,15 +132,15 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     FUNCTION timestamp_diff(a timestamp, b timestamp)
         RETURN NUMBER IS
     BEGIN
-        RETURN EXTRACT (day    from (a-b))*24*60*60 +
-               EXTRACT (hour   from (a-b))*60*60+
-               EXTRACT (minute from (a-b))*60+
-               EXTRACT (second from (a-b));
+        RETURN EXTRACT(day from (a - b)) * 24 * 60 * 60 +
+               EXTRACT(hour from (a - b)) * 60 * 60 +
+               EXTRACT(minute from (a - b)) * 60 +
+               EXTRACT(second from (a - b));
     END;
 
     PROCEDURE log_timestamp(p_text IN VARCHAR2, p_amount PLS_INTEGER DEFAULT 0) IS
-        v_dt NUMBER;
-        v_number VARCHAR2(20) := RPAD(' ',20);
+        v_dt     NUMBER;
+        v_number VARCHAR2(20) := RPAD(' ', 20);
     BEGIN
         IF p_amount != 0 THEN v_number := RPAD(p_amount || ' Rows Inserted', 20); END IF;
         v_dt := timestamp_diff(CURRENT_TIMESTAMP, g_timestamp);
@@ -119,7 +170,6 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
 
         log_timestamp(p_text, v_count - v_previous_count);
     END;
-
 
 
     -- =============================
@@ -184,7 +234,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
 
     FUNCTION random_date_between_years(startYear IN PLS_INTEGER, endYear IN PLS_INTEGER)
         RETURN DATE IS
-        v_start_date DATE := TO_DATE(startYear || '-01-01', 'YYYY-MM-DD');
+        v_start_date    DATE        := TO_DATE(startYear || '-01-01', 'YYYY-MM-DD');
         v_days_in_range PLS_INTEGER := 365 * (endYear - startYear);
     BEGIN
         return random_date_after(v_start_date, 0, v_days_in_range);
@@ -196,9 +246,9 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         p_ids IN T_INT_LIST
     ) RETURN T_INT_LIST
         IS
-        v_unique_ids T_INT_LIST := T_INT_LIST();
+        v_unique_ids   T_INT_LIST := T_INT_LIST();
         v_shuffled_ids T_INT_LIST := T_INT_LIST();
-        v_index INTEGER;
+        v_index        INTEGER;
     BEGIN
         v_unique_ids.extend(p_count);
         v_shuffled_ids := p_ids;
@@ -218,7 +268,6 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     END;
 
 
-
     -- =============================
     -- == Specific Randomizer Helpers ==
     -- =============================
@@ -227,9 +276,9 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     FUNCTION random_warranty
         RETURN VARCHAR2 IS
         v_warranty_days PLS_INTEGER;
-        v_type VARCHAR2(30) := random_string_from_list(c_type_options);
-        v_description VARCHAR2(30) := random_string_from_list(c_description_options);
-        v_status VARCHAR2(30) := random_string_from_list(c_status_options);
+        v_type          VARCHAR2(30) := random_string_from_list(c_type_options);
+        v_description   VARCHAR2(30) := random_string_from_list(c_description_options);
+        v_status        VARCHAR2(30) := random_string_from_list(c_status_options);
     BEGIN
         v_warranty_days := random_integer(3, 180);
         return (v_warranty_days || '-day ' || v_type || v_description || v_status);
@@ -294,7 +343,64 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
 
     FUNCTION random_delhaize_name(p_town_name IN VARCHAR2) RETURN VARCHAR2 IS
     BEGIN
-        return random_string_from_list(c_store_prefix) || ' ' || p_town_name || ' ' || random_string_from_list(c_store_suffix);
+        return random_string_from_list(c_store_prefix) || ' ' || p_town_name || ' ' ||
+               random_string_from_list(c_store_suffix);
+    END;
+
+    FUNCTION random_product_description(p_is_food IN BOOLEAN, p_name IN VARCHAR2) RETURN VARCHAR2 IS
+        v_description VARCHAR2(60);
+    BEGIN
+        IF p_is_food THEN
+            v_description := random_string_from_list(c_food_description_prefix) || ' ' || p_name;
+        ELSE
+            v_description := random_string_from_list(c_non_food_description_prefix) || ' ' || p_name;
+        END IF;
+        RETURN v_description;
+    END;
+
+    FUNCTION random_product_manufacturer(p_is_food IN BOOLEAN) RETURN VARCHAR2 IS
+        v_manufacturer VARCHAR2(32);
+    BEGIN
+        IF p_is_food THEN
+            v_manufacturer := random_string_from_list(c_food_manufacturers);
+        ELSE
+            v_manufacturer := random_string_from_list(c_non_food_manufacturers);
+        END IF;
+        return v_manufacturer;
+    END;
+
+    FUNCTION random_product_measurment_unit(p_is_food IN BOOLEAN) RETURN VARCHAR2 IS
+        v_unit VARCHAR2(12);
+    BEGIN
+        IF p_is_food THEN
+            v_unit := random_string_from_list(c_food_measurement_units);
+        ELSE
+            v_unit := random_string_from_list(c_non_food_measurement_units);
+        END IF;
+        return v_unit;
+    END;
+
+    FUNCTION random_product_quantity(p_is_food IN BOOLEAN, p_measurement_unit IN VARCHAR2) RETURN INTEGER IS
+        v_quantity INTEGER;
+    BEGIN
+        IF p_is_food THEN
+            IF lower(p_measurement_unit) IN ('grams', 'milligrams', 'ounces', 'milliliters') THEN
+                v_quantity := random_integer(15, 1500);
+                ELSE
+                v_quantity := random_integer(1, 20);
+            END IF;
+        ELSE
+            IF lower(p_measurement_unit) = 'Kilograms' THEN
+                v_quantity := random_integer(5, 50);
+            ELSE
+                IF random_bool(10) THEN --ussualy non-food items that are sold per non wieght unit are sold 1 of their unit
+                    v_quantity := random_integer(2, 12);
+                ELSE
+                    v_quantity := 1;
+                END IF;
+            END IF;
+        END IF;
+        return v_quantity;
     END;
 
 
@@ -330,9 +436,9 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     END;
 
     FUNCTION random_item(p_transaction_id IN PLS_INTEGER, p_offer_basic_list IN T_OFFER_BASIC_LIST, p_discount_list IN T_INT_LIST)
-    RETURN T_ITEM_REC IS
-        v_item T_ITEM_REC;
-        v_offer T_OFFER_BASIC_INFO;
+        RETURN T_ITEM_REC IS
+        v_item        T_ITEM_REC;
+        v_offer       T_OFFER_BASIC_INFO;
         v_offer_index PLS_INTEGER;
     BEGIN
         v_offer_index := random_integer(1, p_offer_basic_list.COUNT);
@@ -350,6 +456,9 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     FUNCTION random_product
         RETURN t_product_rec IS
         v_product T_PRODUCT_REC;
+        v_is_food BOOLEAN;
+        v_name    VARCHAR2(18);
+        v_unit    VARCHAR2(12);
     BEGIN
         v_product.NAME :='Product ' || random_integer(0, 1000000000);
         v_product.DESCRIPTION := 'Lorem ipsum';
@@ -373,10 +482,10 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
 
     FUNCTION random_offer_with(p_shop_id IN PLS_INTEGER, p_product_id IN PLS_INTEGER, p_start_date IN DATE, p_end_date IN DATE, p_promo_id_list T_INT_LIST)
         RETURN T_OFFER_REC IS
-        v_offer T_OFFER_REC;
-        v_date DATE;
+        v_offer  T_OFFER_REC;
+        v_date   DATE;
         v_random PLS_INTEGER := random_integer(1, 1000000);
-        v_count PLS_INTEGER := c_offer_special_conditions.COUNT;
+        v_count  PLS_INTEGER := c_offer_special_conditions.COUNT;
     BEGIN
         v_date := p_start_date;
         v_offer.PRODUCTID := p_product_id;
@@ -390,15 +499,15 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
                     c_offer_special_conditions(1 + MOD(v_random, v_count - 1)) || ' ' ||
                     c_offer_special_conditions(1 + MOD(v_random / v_count, v_count - 1)) || ' ' ||
                     c_offer_special_conditions(1 + MOD(v_random / (v_count * v_count), v_count - 1));
-        return  v_offer;
+        return v_offer;
     END;
 
 
     FUNCTION random_offer(p_shop_id_list IN T_INT_LIST, p_product_id_list IN T_INT_LIST, p_promo_id_list T_INT_LIST)
         RETURN T_OFFER_REC IS
-        v_date DATE := random_date_between_years(2000, 2020);
-        v_end_date DATE;
-        v_shop_id PLS_INTEGER := random_int_from_list(p_shop_id_list);
+        v_date       DATE        := random_date_between_years(2000, 2020);
+        v_end_date   DATE;
+        v_shop_id    PLS_INTEGER := random_int_from_list(p_shop_id_list);
         v_product_id PLS_INTEGER := random_int_from_list(p_product_id_list);
     BEGIN
         v_end_date := random_date_after(v_date, 14, 28);
@@ -564,7 +673,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     BEGIN
         FOR i IN 1..p_amount LOOP  PAB(i) := random_promo(); END LOOP;
         FORALL i IN 1..p_amount
-            INSERT INTO PROMOS(CONDITION, PERCENTAGE, STARTINGQUANTITY) VALUES (PAB(i).CONDITION, PAB(i).PERCENTAGE, PAB(i).STARTINGQUANTITY);
+            INSERT INTO PROMOS(CONDITION, PERCENTAGE, STARTINGQUANTITY)
+            VALUES (PAB(i).CONDITION, PAB(i).PERCENTAGE, PAB(i).STARTINGQUANTITY);
     END;
 
     PROCEDURE add_offer_batch(p_amount IN PLS_INTEGER, p_shop_ids IN T_INT_LIST, p_product_ids IN T_INT_LIST, p_promo_ids IN T_INT_LIST, PAB IN OUT T_OFFER_LIST)
@@ -694,12 +804,12 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
 
     PROCEDURE add_stores(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 0)
         IS
-        v_shop_buffer T_SHOP_LIST := T_SHOP_LIST();
-        v_location_buffer T_LOCATION_LIST := T_LOCATION_LIST();
-        v_location_data_buffer T_LOCATION_BASIC_LIST := T_LOCATION_BASIC_LIST();
+        v_shop_buffer           T_SHOP_LIST           := T_SHOP_LIST();
+        v_location_buffer       T_LOCATION_LIST       := T_LOCATION_LIST();
+        v_location_data_buffer  T_LOCATION_BASIC_LIST := T_LOCATION_BASIC_LIST();
         v_amount_of_full_cycles PLS_INTEGER;
-        v_amount_left PLS_INTEGER;
-        v_batch_size PLS_INTEGER := p_batch_size;
+        v_amount_left           PLS_INTEGER;
+        v_batch_size            PLS_INTEGER           := p_batch_size;
     BEGIN
         IF p_batch_size = 0 THEN v_batch_size := p_amount; END IF;
         v_amount_of_full_cycles := TRUNC(p_amount / v_batch_size);
@@ -718,10 +828,10 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
 
     PROCEDURE add_products(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 0)
         IS
-        v_product_buffer T_PRODUCT_LIST := T_PRODUCT_LIST();
-        v_batch_size PLS_INTEGER := p_batch_size;
+        v_product_buffer        T_PRODUCT_LIST := T_PRODUCT_LIST();
+        v_batch_size            PLS_INTEGER    := p_batch_size;
         v_amount_of_full_cycles PLS_INTEGER;
-        v_amount_left PLS_INTEGER;
+        v_amount_left           PLS_INTEGER;
     BEGIN
         IF p_batch_size = 0 THEN v_batch_size := p_amount; END IF;
         v_amount_of_full_cycles := TRUNC(p_amount / v_batch_size);
@@ -738,10 +848,10 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
 
     PROCEDURE add_promos(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 0)
         IS
-        v_promo_buffer T_PROMO_LIST := T_PROMO_LIST();
-        v_batch_size PLS_INTEGER := p_batch_size;
+        v_promo_buffer          T_PROMO_LIST := T_PROMO_LIST();
+        v_batch_size            PLS_INTEGER  := p_batch_size;
         v_amount_of_full_cycles PLS_INTEGER;
-        v_amount_left PLS_INTEGER;
+        v_amount_left           PLS_INTEGER;
     BEGIN
         IF p_batch_size = 0 THEN v_batch_size := p_amount; END IF;
         v_amount_of_full_cycles := TRUNC(p_amount / v_batch_size);
@@ -757,19 +867,20 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     END;
 
 
-    PROCEDURE add_offers(p_amount IN PLS_INTEGER, p_shop_ids IN T_INT_LIST, p_product_ids IN T_INT_LIST, p_promo_ids IN T_INT_LIST, p_batch_size IN PLS_INTEGER DEFAULT 0)
+    PROCEDURE add_offers(p_amount IN PLS_INTEGER, p_shop_ids IN T_INT_LIST, p_product_ids IN T_INT_LIST,
+                         p_promo_ids IN T_INT_LIST, p_batch_size IN PLS_INTEGER DEFAULT 0)
         IS
-        PAB T_OFFER_LIST := T_OFFER_LIST();
-        v_batch_size PLS_INTEGER := p_batch_size;
+        PAB                     T_OFFER_LIST := T_OFFER_LIST();
+        v_batch_size            PLS_INTEGER  := p_batch_size;
         v_amount_of_full_cycles PLS_INTEGER;
-        v_leftover_start_index PLS_INTEGER;
-        v_random_rows PLS_INTEGER;
-        v_shop_ids T_INT_LIST;
-        v_product_ids T_INT_LIST;
-        v_current_shop_id PLS_INTEGER;
-        v_current_product_id PLS_INTEGER;
-        v_date DATE;
-        v_end_date DATE;
+        v_leftover_start_index  PLS_INTEGER;
+        v_random_rows           PLS_INTEGER;
+        v_shop_ids              T_INT_LIST;
+        v_product_ids           T_INT_LIST;
+        v_current_shop_id       PLS_INTEGER;
+        v_current_product_id    PLS_INTEGER;
+        v_date                  DATE;
+        v_end_date              DATE;
     BEGIN
         IF p_batch_size = 0 THEN v_batch_size := p_amount; END IF;
         v_amount_of_full_cycles := TRUNC(p_amount / v_batch_size);
@@ -871,20 +982,19 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         log_timestamp('Customers generated');
 
         FORALL i IN 1..p_amount
-            INSERT INTO CUSTOMERS(EMAIL, CUSTOMERPOINTS, PASSWORD, TITLE, FIRSTNAME, LASTNAME, PHONENUMBER, BIRTHDATE, TELVALIDATED, EMAILVALIDATED, LOCATIONID)
-            VALUES (
-                       v_customer_buffer(i).EMAIL,
-                       v_customer_buffer(i).CUSTOMERPOINTS,
-                       v_customer_buffer(i).PASSWORD,
-                       v_customer_buffer(i).TITLE,
-                       v_customer_buffer(i).FIRSTNAME,
-                       v_customer_buffer(i).LASTNAME,
-                       v_customer_buffer(i).PHONENUMBER,
-                       v_customer_buffer(i).BIRTHDATE,
-                       v_customer_buffer(i).TELVALIDATED,
-                       v_customer_buffer(i).EMAILVALIDATED,
-                       v_customer_buffer(i).LOCATIONID
-                   )
+            INSERT INTO CUSTOMERS(EMAIL, CUSTOMERPOINTS, PASSWORD, TITLE, FIRSTNAME, LASTNAME, PHONENUMBER, BIRTHDATE,
+                                  TELVALIDATED, EMAILVALIDATED, LOCATIONID)
+            VALUES (v_customer_buffer(i).EMAIL,
+                    v_customer_buffer(i).CUSTOMERPOINTS,
+                    v_customer_buffer(i).PASSWORD,
+                    v_customer_buffer(i).TITLE,
+                    v_customer_buffer(i).FIRSTNAME,
+                    v_customer_buffer(i).LASTNAME,
+                    v_customer_buffer(i).PHONENUMBER,
+                    v_customer_buffer(i).BIRTHDATE,
+                    v_customer_buffer(i).TELVALIDATED,
+                    v_customer_buffer(i).EMAILVALIDATED,
+                    v_customer_buffer(i).LOCATIONID)
             RETURNING CUSTOMERID,BIRTHDATE BULK COLLECT INTO p_data;
         log_timestamp_table('Customers Inserted', 'CUSTOMERS');
     END;
@@ -932,9 +1042,10 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         log_timestamp('Items Generated');
 
 
-        FORALL i IN 1..(p_amount_of_transactions*p_items_per_transaction)
-            INSERT INTO  ITEMS(TRANSACTIONID, PRODUCTID, SHOPID, STARTDATE, DISCOUNTID, EXPIRATIONDATE, WARRANTYINFO) VALUES
-                (PAB(i).TRANSACTIONID, PAB(i).PRODUCTID, PAB(i).SHOPID, PAB(i).STARTDATE, PAB(i).DISCOUNTID, PAB(i).EXPIRATIONDATE, PAB(i).WARRANTYINFO);
+        FORALL i IN 1..(p_amount_of_transactions * p_items_per_transaction)
+            INSERT INTO ITEMS(TRANSACTIONID, PRODUCTID, SHOPID, STARTDATE, DISCOUNTID, EXPIRATIONDATE, WARRANTYINFO)
+            VALUES (PAB(i).TRANSACTIONID, PAB(i).PRODUCTID, PAB(i).SHOPID, PAB(i).STARTDATE, PAB(i).DISCOUNTID,
+                    PAB(i).EXPIRATIONDATE, PAB(i).WARRANTYINFO);
         log_timestamp_table('Items Inserted', 'ITEMS');
     END;
 
@@ -984,17 +1095,34 @@ BEGIN
     PKG_SAMEN_DELHAIZE.BEWIJS_S2_M5(30, 30, 60);
 end;
 
-COMMIT ;
+COMMIT;
 
-SELECT 'S1-A  : Delhaize_shops' AS table_name, (SELECT COUNT(*) FROM DELHAIZESHOPS) AS table_count FROM DUAL UNION
-SELECT 'S1-B  : Products'                    , (SELECT COUNT(*) FROM PRODUCTS)                     FROM DUAL UNION
-SELECT 'S1-C  : Promos'                      , (SELECT COUNT(*) FROM PROMOS)                       FROM DUAL UNION
-SELECT 'S1-D  : Offers'                      , (SELECT COUNT(*) FROM OFFERS)                       FROM DUAL UNION
-SELECT 'S2-W  : Discounts'                   , (SELECT COUNT(*) FROM DISCOUNTS)                    FROM DUAL UNION
-SELECT 'S2-X  : Customers'                   , (SELECT COUNT(*) FROM CUSTOMERS)                    FROM DUAL UNION
-SELECT 'S2-Y  : Transactions'                , (SELECT COUNT(*) FROM TRANSACTIONS)                 FROM DUAL UNION
-SELECT 'S2-Z  : Items'                       , (SELECT COUNT(*) FROM ITEMS)                        FROM DUAL UNION
-SELECT 'S1_   : Locations'                   , (SELECT COUNT(*) FROM LOCATIONS)                    FROM DUAL;
+SELECT 'S1-A  : Delhaize_shops' AS table_name, (SELECT COUNT(*) FROM DELHAIZESHOPS) AS table_count
+FROM DUAL
+UNION
+SELECT 'S1-B  : Products', (SELECT COUNT(*) FROM PRODUCTS)
+FROM DUAL
+UNION
+SELECT 'S1-C  : Promos', (SELECT COUNT(*) FROM PROMOS)
+FROM DUAL
+UNION
+SELECT 'S1-D  : Offers', (SELECT COUNT(*) FROM OFFERS)
+FROM DUAL
+UNION
+SELECT 'S2-W  : Discounts', (SELECT COUNT(*) FROM DISCOUNTS)
+FROM DUAL
+UNION
+SELECT 'S2-X  : Customers', (SELECT COUNT(*) FROM CUSTOMERS)
+FROM DUAL
+UNION
+SELECT 'S2-Y  : Transactions', (SELECT COUNT(*) FROM TRANSACTIONS)
+FROM DUAL
+UNION
+SELECT 'S2-Z  : Items', (SELECT COUNT(*) FROM ITEMS)
+FROM DUAL
+UNION
+SELECT 'S1_   : Locations', (SELECT COUNT(*) FROM LOCATIONS)
+FROM DUAL;
 
 SELECT 'S1 : Offers' AS table_name  ,(SELECT BYTES/1024/1024 FROM DBA_SEGMENTS WHERE SEGMENT_NAME = 'OFFERS')   AS MB FROM DUAL UNION
 SELECT 'S2 : Items'                 ,(SELECT BYTES/1024/1024 FROM DBA_SEGMENTS WHERE SEGMENT_NAME = 'ITEMS')    AS MB FROM DUAL;

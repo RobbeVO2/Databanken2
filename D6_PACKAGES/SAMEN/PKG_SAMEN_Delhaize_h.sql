@@ -28,7 +28,7 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
                                     description VARCHAR2(60),
                                     manufacturer VARCHAR2(32),
                                     nutriScore CHAR(1),
-                                    measurementUnit VARCHAR2(8)
+                                    measurementUnit VARCHAR2(12)
                                 );
 
     TYPE t_discount_rec IS RECORD
