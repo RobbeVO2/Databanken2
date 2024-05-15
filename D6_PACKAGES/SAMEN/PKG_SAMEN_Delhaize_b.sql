@@ -94,7 +94,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         IF p_amount != 0 THEN v_number := RPAD(p_amount || ' Rows Inserted', 20); END IF;
         v_dt := timestamp_diff(CURRENT_TIMESTAMP, g_timestamp);
         g_timestamp := CURRENT_TIMESTAMP;
-        DBMS_OUTPUT.PUT_LINE('[Timestamp] ' || RPAD(p_text, 30) || v_number || TO_CHAR(1000 * v_dt, '9999990.0') || ' ms');
+        DBMS_OUTPUT.PUT_LINE('[Timestamp] ' || RPAD(p_text, 50) || v_number || TO_CHAR(1000 * v_dt, '9999990.0') || ' ms');
     END;
 
     PROCEDURE init_table_counts IS
@@ -444,6 +444,99 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     END;
 
     -- =============================
+    -- == Single Inserts ==
+    -- =============================
+
+    FUNCTION add_single_location
+    RETURN T_LOCATION_BASIC_INFO
+    IS
+        v_location T_LOCATION_REC := random_location();
+        v_ret T_LOCATION_BASIC_INFO;
+    BEGIN
+        v_ret.CITY := v_location.CITY;
+        v_ret.COUNTRY := v_location.COUNTRY;
+        INSERT INTO LOCATIONS(STREET, HOUSENO, CITY, COUNTRY, BOXNR)
+        VALUES(v_location.STREET, v_location.HOUSENO, v_location.CITY, v_location.COUNTRY, v_location.BOXNR)
+        RETURNING LOCATIONID INTO v_ret.LOCATIONID;
+        return v_ret;
+    END;
+
+    FUNCTION add_single_customer
+    RETURN t_customer_data
+    IS
+        v_customer_data t_customer_data;
+        v_location T_LOCATION_BASIC_INFO := add_single_location();
+        v_customer T_CUSTOMER_REC := random_customer(v_location);
+    BEGIN
+        v_customer_data.BIRTHDATE := v_customer.BIRTHDATE;
+        INSERT INTO CUSTOMERS(EMAIL, CUSTOMERPOINTS, PASSWORD, TITLE, FIRSTNAME, LASTNAME, PHONENUMBER, BIRTHDATE, TELVALIDATED, EMAILVALIDATED, LOCATIONID)
+        VALUES (v_customer.EMAIL, v_customer.CUSTOMERPOINTS, v_customer.PASSWORD, v_customer.TITLE, v_customer.FIRSTNAME, v_customer.LASTNAME, v_customer.PHONENUMBER, v_customer.BIRTHDATE, v_customer.TELVALIDATED, v_customer.EMAILVALIDATED, v_customer.LOCATIONID)
+        RETURNING CUSTOMERID INTO v_customer_data.CUSTOMERID;
+        return v_customer_data;
+    END;
+
+    FUNCTION add_single_transaction(p_customer t_customer_data)
+    RETURN PLS_INTEGER IS
+        v_transaction T_TRANSACTION_REC := random_transaction(p_customer.CUSTOMERID, p_customer.BIRTHDATE);
+        v_id PLS_INTEGER;
+    BEGIN
+        INSERT INTO TRANSACTIONS(customerid, transactiondate) VALUES (v_transaction.customerid, v_transaction.transactiondate)
+        RETURNING TRANSACTIONID INTO v_id;
+        return v_id;
+    END;
+
+    FUNCTION add_single_discounts(amount IN PLS_INTEGER)
+    RETURN T_INT_LIST IS
+        ret T_INT_LIST := T_INT_LIST();
+        v_discount T_DISCOUNT_REC;
+    BEGIN
+        FOR i IN 1..amount LOOP
+            v_discount := random_discount();
+            ret.extend();
+            INSERT INTO DISCOUNTS(discountpercentage, discountstartsfromquantity, discountisrepeatable)
+            VALUES(v_discount.discountpercentage, v_discount.discountstartsfromquantity, v_discount.discountisrepeatable)
+            RETURNING DISCOUNTID INTO ret(i);
+        end loop;
+        return ret;
+    END;
+
+    PROCEDURE add_single_item(transactionId IN PLS_INTEGER, offers IN T_OFFER_BASIC_LIST, discounts IN T_INT_LIST)
+    IS
+        v_item T_ITEM_REC := random_item(transactionId, offers, discounts);
+    BEGIN
+        INSERT INTO ITEMS(transactionid, productid, shopid, startdate, discountid, expirationdate, warrantyinfo)
+        VALUES(v_item.transactionid, v_item.productid, v_item.shopid, v_item.startdate, v_item.discountid, v_item.expirationdate, v_item.warrantyinfo);
+    END;
+
+    PROCEDURE bewijs_s2_m5(p_customers IN PLS_INTEGER, p_transactions_per_customer IN PLS_INTEGER, p_items_per_transaction IN PLS_INTEGER)
+    IS
+        v_discounts T_INT_LIST;
+        v_customer t_customer_data;
+        v_transation_id PLS_INTEGER;
+        v_offers T_OFFER_BASIC_LIST;
+    BEGIN
+        DBMS_OUTPUT.PUT_LINE(RPAD('=', 95, '='));
+        log_timestamp('Begin S2 (no bulk)');
+
+        v_discounts := add_single_discounts(200);
+        log_timestamp_table('Added discounts', 'DISCOUNTS');
+
+        SELECT PRODUCTID,SHOPID,STARTDATE BULK COLLECT INTO v_offers FROM OFFERS;
+        log_timestamp('Selected offers');
+
+        FOR customerIndex IN 1..p_customers LOOP
+            v_customer := add_single_customer();
+            FOR transactionIndex IN 1..p_transactions_per_customer LOOP
+                v_transation_id := add_single_transaction(v_customer);
+                FOR itemIndex IN 1..p_items_per_transaction LOOP
+                    add_single_item(v_transation_id, v_offers, v_discounts);
+                end loop;
+            end loop;
+        end loop;
+        log_timestamp_table('Added Items (+ transactions/customers)', 'ITEMS');
+    END;
+
+    -- =============================
     -- == Single Batch Functions ==
     -- =============================
 
@@ -492,8 +585,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         IS
     BEGIN
         FOR i IN 1..p_amount LOOP
-                v_discount_pre_allocated_buffer(i) := random_discount();
-            END LOOP;
+            v_discount_pre_allocated_buffer(i) := random_discount();
+        END LOOP;
 
         FORALL i IN 1..p_amount
             INSERT INTO DISCOUNTS(DISCOUNTPERCENTAGE, DISCOUNTSTARTSFROMQUANTITY, DISCOUNTISREPEATABLE)
@@ -724,7 +817,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_promo_ids T_INT_LIST := T_INT_LIST();
         v_product_ids T_INT_LIST := T_INT_LIST();
     BEGIN
-        DBMS_OUTPUT.PUT_LINE(RPAD('=', 75, '='));
+        DBMS_OUTPUT.PUT_LINE(RPAD('=', 95, '='));
         log_timestamp('Start S1');
 
         add_products(p_amount_stores);
@@ -854,7 +947,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_customer_data_list t_customer_data_list;
         v_transaction_id_list T_INT_LIST := T_INT_LIST();
     BEGIN
-        DBMS_OUTPUT.PUT_LINE(RPAD('=', 75, '='));
+        DBMS_OUTPUT.PUT_LINE(RPAD('=', 95, '='));
         log_timestamp('S2 Start');
 
         v_transaction_id_list.extend(p_transactions_per_customer * p_customers);
@@ -886,8 +979,9 @@ end;
 
 BEGIN
     PKG_SAMEN_DELHAIZE.INIT_TABLE_COUNTS();
-    PKG_SAMEN_DELHAIZE.ADD_S1_ALL(3000, 3000, 3000, 500000);
-    PKG_SAMEN_DELHAIZE.ADD_S2_ALL(30,30,600);
+    PKG_SAMEN_DELHAIZE.ADD_S1_ALL(3000, 3000, 3000, 5000);
+    --PKG_SAMEN_DELHAIZE.ADD_S2_ALL(30,30,600);
+    PKG_SAMEN_DELHAIZE.BEWIJS_S2_M5(30, 30, 60);
 end;
 
 COMMIT ;
