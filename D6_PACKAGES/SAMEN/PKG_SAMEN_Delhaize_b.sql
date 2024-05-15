@@ -114,6 +114,71 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
             'Kilograms', 'Pieces', 'Packs', 'Bottles', 'Boxes', 'Cartons'
         );
 
+    c_food_XYFREE_conditions T_STRING_LIST := T_STRING_LIST(
+            'Buy %d Get One Free on select food items',
+            'Buy %d, Get 1 Free on pasta and pasta sauce',
+            'Buy %d, Get 2 Free on select snack items',
+            'Buy any %d dairy products, Get 1 Free',
+            'Buy any %d bottles of wine, Get 1 Free',
+            'Buy %d, Get 1 Free on condiments and sauces',
+            'Buy any %d snacks, Get 1 Free'
+        );
+
+    c_food_XYOFF_conditions T_STRING_LIST := T_STRING_LIST(
+            'Buy %x, Get %y% off on cereal and granola bars',
+            'Buy %x, Get 1 %y% off on vitamins and supplements',
+            'Buy %x, Get %y% off on milk'
+        );
+
+    c_food_XOFF_conditions T_STRING_LIST := T_STRING_LIST(
+            '%d% off all fruits and vegetables',
+            'Save %d% on all frozen pizzas',
+            'Save %d% on meat and poultry',
+            'Save %d% on baby care essentials',
+            '%d% off all bakery items'
+        );
+
+    c_non_food_XYFREE_conditions T_STRING_LIST := T_STRING_LIST(
+            'Buy any %d household items, Get 1 Free',
+            'Buy %d, Get 1 free on personal care products'
+        );
+
+    c_non_food_XYOFF_conditions T_STRING_LIST := T_STRING_LIST(
+            'Buy %x, Get 1 %y% off on pet food and treats',
+            'Buy %x, Get 1 %y% off on cleaning supplies',
+            'Buy %x, Get 1 %y% off on household items'
+        );
+
+    c_non_food_XOFF_conditions T_STRING_LIST := T_STRING_LIST(
+            '%d% off all cleaning supplies',
+            'Save %d% on all personal care products',
+            'Save %d% on select seasonal items'
+        );
+
+    c_first_names T_STRING_LIST := T_STRING_LIST(
+    'John', 'Mary', 'James', 'Jennifer', 'Robert', 'Linda', 'Michael', 'Elizabeth', 'William', 'Patricia',
+    'David', 'Barbara', 'Richard', 'Susan', 'Joseph', 'Jessica', 'Thomas', 'Sarah', 'Charles', 'Karen',
+    'Christopher', 'Nancy', 'Daniel', 'Margaret', 'Matthew', 'Lisa', 'Anthony', 'Betty', 'Mark', 'Dorothy',
+    'Paul', 'Sandra', 'Steven', 'Ashley', 'Andrew', 'Kimberly', 'Kenneth', 'Emily', 'George', 'Donna',
+    'Joshua', 'Michelle', 'Kevin', 'Carol', 'Brian', 'Amanda', 'Edward', 'Melissa', 'Ronald', 'Deborah'
+        );
+
+    c_last_names T_STRING_LIST := T_STRING_LIST(
+            'Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Miller', 'Davis', 'Garcia', 'Rodriguez', 'Martinez',
+            'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin',
+            'Lee', 'Perez', 'Thompson', 'White', 'Harris', 'Sanchez', 'Clark', 'Ramirez', 'Lewis', 'Robinson',
+            'Walker', 'Young', 'Hall', 'Allen', 'King', 'Wright', 'Scott', 'Torres', 'Nguyen', 'Hill', 'Flores',
+            'Green', 'Adams', 'Nelson', 'Baker', 'Hall', 'Rivera', 'Campbell', 'Mitchell', 'Carter'
+        );
+
+    c_email_suffixes T_STRING_LIST := T_STRING_LIST(
+            'gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'aol.com', 'icloud.com'
+        );
+
+    c_titles T_STRING_LIST := T_STRING_LIST(
+        'Mr', 'Dr', 'Mrs', 'Prof', 'ESQ', 'Messrs', 'Rev', 'Lord', 'Lady', 'Sir', 'St', 'Mme'
+        );
+
     TYPE t_table_count IS RECORD
                           (
                               TABLENAME VARCHAR2(30),
@@ -270,7 +335,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         IS
         v_unique_ids   T_INT_LIST := T_INT_LIST();
         v_shuffled_ids T_INT_LIST := T_INT_LIST();
-        v_index        INTEGER;
+        v_index        PLS_INTEGER;
     BEGIN
         v_unique_ids.extend(p_count);
         v_shuffled_ids := p_ids;
@@ -404,8 +469,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         return v_unit;
     END;
 
-    FUNCTION random_product_quantity(p_is_food IN BOOLEAN, p_measurement_unit IN VARCHAR2) RETURN INTEGER IS
-        v_quantity INTEGER;
+    FUNCTION random_product_quantity(p_is_food IN BOOLEAN, p_measurement_unit IN VARCHAR2) RETURN PLS_INTEGER IS
+        v_quantity PLS_INTEGER;
     BEGIN
         IF p_is_food THEN
             IF lower(p_measurement_unit) IN ('grams', 'milligrams', 'ounces', 'milliliters') THEN
@@ -427,6 +492,36 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         return v_quantity;
     END;
 
+    FUNCTION random_promo_condition(p_promotype IN PLS_INTEGER, p_for_food IN BOOLEAN, p_start_quan IN PLS_INTEGER, p_percentage IN PLS_INTEGER) RETURN VARCHAR2 IS
+        v_condition VARCHAR2(55);
+    BEGIN
+        CASE p_promotype --1 = XYFREE, 2 = XYOFF, 3 = XOFF
+            WHEN 1 THEN
+                IF p_for_food THEN
+                    v_condition := random_string_from_list(c_food_XYFREE_conditions);
+                ELSE
+                    v_condition := random_string_from_list(c_non_food_XYFREE_conditions);
+                END IF;
+                v_condition := REPLACE(v_condition, '%d', to_char(p_start_quan));
+            WHEN 2 THEN
+                IF p_for_food THEN
+                    v_condition := random_string_from_list(c_food_XYOFF_conditions);
+                ELSE
+                    v_condition := random_string_from_list(c_non_food_XYOFF_conditions);
+                END IF;
+                v_condition := REPLACE(v_condition, '%x', to_char(p_start_quan));
+                v_condition := REPLACE(v_condition, '%y', to_char(p_percentage));
+            ELSE
+                IF p_for_food THEN
+                    v_condition := random_string_from_list(c_food_XOFF_conditions);
+                ELSE
+                    v_condition := random_string_from_list(c_non_food_XOFF_conditions);
+                END IF;
+                v_condition := REPLACE(v_condition, '%d', to_char(p_percentage));
+            END CASE;
+        RETURN v_condition;
+    END;
+
 
     -- =============================
     -- == Single Random Rows ==
@@ -435,15 +530,24 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     FUNCTION random_customer(p_location IN T_LOCATION_BASIC_INFO)
         RETURN T_CUSTOMER_REC IS
         v_customer T_CUSTOMER_REC;
+        v_first_name VARCHAR2(12);
+        v_last_name VARCHAR2(20);
     BEGIN
+        v_first_name := random_string_from_list(c_first_names);
+        v_last_name := random_string_from_list(c_last_names);
+
         v_customer.LOCATIONID := p_location.locationId;
         v_customer.PHONENUMBER := random_phone_number(p_location.country);
-        v_customer.FIRSTNAME := 'John';
-        v_customer.LASTNAME := 'Sample';
-        v_customer.PASSWORD := 'sample12345';
-        v_customer.EMAIL := 'john.sample@example.com';
+        v_customer.FIRSTNAME := v_first_name;
+        v_customer.LASTNAME := v_last_name;
+        if random_bool(50) THEN
+            v_customer.password := v_last_name || '?' || TO_CHAR(random_integer(1, 99999));
+        ELSE
+            v_customer.password := v_last_name || TO_CHAR(random_integer(1, 99999)) || '!';
+        end if;
+        v_customer.EMAIL := v_first_name || '.' || v_last_name || '@' || random_string_from_list(c_email_suffixes);
         v_customer.BIRTHDATE := random_date_between_years(1950, 2010);
-        v_customer.TITLE := 'Dr';
+        v_customer.TITLE := random_string_from_list(c_titles);
         v_customer.CUSTOMERPOINTS := random_integer(0, 300);
         v_customer.EMAILVALIDATED := random_bool_char(90);
         v_customer.TELVALIDATED := random_bool_char(90);
@@ -509,11 +613,29 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
 
     FUNCTION random_promo
         RETURN T_PROMO_REC IS
-        v_promo T_PROMO_REC;
+        v_promo          T_PROMO_REC;
+        v_percentage     PLS_INTEGER;
+        v_startQuan      PLS_INTEGER;
+        v_promoTypeIndex PLS_INTEGER;
+        v_for_food       BOOLEAN;
     BEGIN
-        v_promo.CONDITION := 'Lorem Ipsum';
-        v_promo.PERCENTAGE := random_integer(1, 15) * 5;
-        v_promo.STARTINGQUANTITY := random_integer(2, 6);
+        v_for_food := random_bool(75);
+        v_promoTypeIndex := random_integer(1, 3);
+
+        IF v_promoTypeIndex = 1 THEN
+            v_percentage := 100;
+        ELSE
+            v_percentage := random_integer(1, 15) * 5;
+        end if;
+        IF v_promoTypeIndex = 3 THEN
+            v_startQuan := 1;
+        ELSE
+            v_startQuan := random_integer(2, 6);
+        end if;
+
+        v_promo.PERCENTAGE := v_percentage;
+        v_promo.STARTINGQUANTITY := v_startQuan;
+        v_promo.CONDITION := random_promo_condition(v_promoTypeIndex, v_for_food, v_startQuan, v_percentage);
         return v_promo;
     END;
 
