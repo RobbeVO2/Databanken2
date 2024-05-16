@@ -7,6 +7,71 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     c_store_prefix T_STRING_LIST := T_STRING_LIST('DELHAIZE SHOP & GO', 'DELHAIZE PROXY INT', 'DELHAIZE MAXI', 'DELHAIZE FRESH MARKET', 'DELHAIZE CITY', 'DELHAIZE DISCOUNT', 'DELHAIZE EXPRESS', 'DELHAIZE HYPER', 'DELHAIZE SUPERMARKET', 'DELHAIZE GOURMET');
     c_store_suffix T_STRING_LIST := T_STRING_LIST('City', 'Town', 'Village', 'Plaza', 'Square', 'Market', 'Junction', 'Mall', 'Corner', 'Center', 'Park');
 
+    c_food_XYFREE_conditions T_STRING_LIST := T_STRING_LIST(
+            'Buy %d Get One Free on select food items',
+            'Buy %d, Get 1 Free on pasta and pasta sauce',
+            'Buy %d, Get 2 Free on select snack items',
+            'Buy any %d dairy products, Get 1 Free',
+            'Buy any %d bottles of wine, Get 1 Free',
+            'Buy %d, Get 1 Free on condiments and sauces',
+            'Buy any %d snacks, Get 1 Free'
+        );
+
+    c_food_XYOFF_conditions T_STRING_LIST := T_STRING_LIST(
+            'Buy %x, Get %y% off on cereal and granola bars',
+            'Buy %x, Get 1 %y% off on vitamins and supplements',
+            'Buy %x, Get %y% off on milk'
+        );
+
+    c_food_XOFF_conditions T_STRING_LIST := T_STRING_LIST(
+            '%d% off all fruits and vegetables',
+            'Save %d% on all frozen pizzas',
+            'Save %d% on meat and poultry',
+            'Save %d% on baby care essentials',
+            '%d% off all bakery items'
+        );
+
+    c_non_food_XYFREE_conditions T_STRING_LIST := T_STRING_LIST(
+            'Buy any %d household items, Get 1 Free',
+            'Buy %d, Get 1 free on personal care products'
+        );
+
+    c_non_food_XYOFF_conditions T_STRING_LIST := T_STRING_LIST(
+            'Buy %x, Get 1 %y% off on pet food and treats',
+            'Buy %x, Get 1 %y% off on cleaning supplies',
+            'Buy %x, Get 1 %y% off on household items'
+        );
+
+    c_non_food_XOFF_conditions T_STRING_LIST := T_STRING_LIST(
+            '%d% off all cleaning supplies',
+            'Save %d% on all personal care products',
+            'Save %d% on select seasonal items'
+        );
+
+    c_first_names T_STRING_LIST := T_STRING_LIST(
+            'John', 'Mary', 'James', 'Jennifer', 'Robert', 'Linda', 'Michael', 'Elizabeth', 'William', 'Patricia',
+            'David', 'Barbara', 'Richard', 'Susan', 'Joseph', 'Jessica', 'Thomas', 'Sarah', 'Charles', 'Karen',
+            'Christopher', 'Nancy', 'Daniel', 'Margaret', 'Matthew', 'Lisa', 'Anthony', 'Betty', 'Mark', 'Dorothy',
+            'Paul', 'Sandra', 'Steven', 'Ashley', 'Andrew', 'Kimberly', 'Kenneth', 'Emily', 'George', 'Donna',
+            'Joshua', 'Michelle', 'Kevin', 'Carol', 'Brian', 'Amanda', 'Edward', 'Melissa', 'Ronald', 'Deborah'
+        );
+
+    c_last_names T_STRING_LIST := T_STRING_LIST(
+            'Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Miller', 'Davis', 'Garcia', 'Rodriguez', 'Martinez',
+            'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin',
+            'Lee', 'Perez', 'Thompson', 'White', 'Harris', 'Sanchez', 'Clark', 'Ramirez', 'Lewis', 'Robinson',
+            'Walker', 'Young', 'Hall', 'Allen', 'King', 'Wright', 'Scott', 'Torres', 'Nguyen', 'Hill', 'Flores',
+            'Green', 'Adams', 'Nelson', 'Baker', 'Hall', 'Rivera', 'Campbell', 'Mitchell', 'Carter'
+        );
+
+    c_email_suffixes T_STRING_LIST := T_STRING_LIST(
+            'gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'aol.com', 'icloud.com'
+        );
+
+    c_titles T_STRING_LIST := T_STRING_LIST(
+            'Mr', 'Dr', 'Mrs', 'Prof', 'ESQ', 'Messrs', 'Rev', 'Lord', 'Lady', 'Sir', 'St', 'Mme'
+        );
+
     c_offer_special_conditions T_STRING_LIST := T_STRING_LIST(
             'Box damaged', 'Open box', 'Missing manual', 'Slight scratch on surface', 'Display model', 'Last one in stock',
             'Returned item', 'Refurbished', 'Minor cosmetic defect', 'Sample product', 'Expiry date: June 2024',
@@ -341,6 +406,36 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         RETURN v_facebook_link;
     END random_facebook_link;
 
+    FUNCTION random_promo_condition(p_promotype IN PLS_INTEGER, p_for_food IN BOOLEAN, p_start_quan IN PLS_INTEGER, p_percentage IN PLS_INTEGER) RETURN VARCHAR2 IS
+        v_condition VARCHAR2(55);
+    BEGIN
+        CASE p_promotype --1 = XYFREE, 2 = XYOFF, 3 = XOFF
+            WHEN 1 THEN
+                IF p_for_food THEN
+                    v_condition := random_string_from_list(c_food_XYFREE_conditions);
+                ELSE
+                    v_condition := random_string_from_list(c_non_food_XYFREE_conditions);
+                END IF;
+                v_condition := REPLACE(v_condition, '%d', to_char(p_start_quan));
+            WHEN 2 THEN
+                IF p_for_food THEN
+                    v_condition := random_string_from_list(c_food_XYOFF_conditions);
+                ELSE
+                    v_condition := random_string_from_list(c_non_food_XYOFF_conditions);
+                END IF;
+                v_condition := REPLACE(v_condition, '%x', to_char(p_start_quan));
+                v_condition := REPLACE(v_condition, '%y', to_char(p_percentage));
+            ELSE
+                IF p_for_food THEN
+                    v_condition := random_string_from_list(c_food_XOFF_conditions);
+                ELSE
+                    v_condition := random_string_from_list(c_non_food_XOFF_conditions);
+                END IF;
+                v_condition := REPLACE(v_condition, '%d', to_char(p_percentage));
+            END CASE;
+        RETURN v_condition;
+    END;
+
     FUNCTION random_delhaize_name(p_town_name IN VARCHAR2) RETURN VARCHAR2 IS
     BEGIN
         return random_string_from_list(c_store_prefix) || ' ' || p_town_name || ' ' ||
@@ -408,23 +503,62 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
     -- == Single Random Rows ==
     -- =============================
 
+
     FUNCTION random_customer(p_location IN T_LOCATION_BASIC_INFO)
-    RETURN T_CUSTOMER_REC IS
+        RETURN T_CUSTOMER_REC IS
         v_customer T_CUSTOMER_REC;
+        v_first_name VARCHAR2(12);
+        v_last_name VARCHAR2(20);
     BEGIN
+        v_first_name := random_string_from_list(c_first_names);
+        v_last_name := random_string_from_list(c_last_names);
+
         v_customer.LOCATIONID := p_location.locationId;
         v_customer.PHONENUMBER := random_phone_number(p_location.country);
-        v_customer.FIRSTNAME := 'John';
-        v_customer.LASTNAME := 'Sample';
-        v_customer.PASSWORD := 'sample12345';
-        v_customer.EMAIL := 'john.sample@example.com';
+        v_customer.FIRSTNAME := v_first_name;
+        v_customer.LASTNAME := v_last_name;
+        if random_bool(50) THEN
+            v_customer.password := v_last_name ||  '?'  || TO_CHAR(random_integer(1, 99999));
+        ELSE
+            v_customer.password := v_last_name ||  TO_CHAR(random_integer(1, 99999)) || '!';
+        end if;
+        v_customer.EMAIL := v_first_name || '.'  || v_last_name || '@' ||  random_string_from_list(c_email_suffixes);
         v_customer.BIRTHDATE := random_date_between_years(1950, 2010);
-        v_customer.TITLE := 'Dr';
+        v_customer.TITLE := random_string_from_list(c_titles);
         v_customer.CUSTOMERPOINTS := random_integer(0, 300);
         v_customer.EMAILVALIDATED := random_bool_char(90);
         v_customer.TELVALIDATED := random_bool_char(90);
         return v_customer;
     END;
+
+    FUNCTION random_promo
+        RETURN T_PROMO_REC IS
+        v_promo          T_PROMO_REC;
+        v_percentage     PLS_INTEGER;
+        v_startQuan      PLS_INTEGER;
+        v_promoTypeIndex PLS_INTEGER;
+        v_for_food       BOOLEAN;
+    BEGIN
+        v_for_food := random_bool(75);
+        v_promoTypeIndex := random_integer(1, 3);
+
+        IF v_promoTypeIndex = 1 THEN
+            v_percentage := 100;
+        ELSE
+            v_percentage := random_integer(1, 15) * 5;
+        end if;
+        IF v_promoTypeIndex = 3 THEN
+            v_startQuan := 1;
+        ELSE
+            v_startQuan := random_integer(2, 6);
+        end if;
+
+        v_promo.PERCENTAGE := v_percentage;
+        v_promo.STARTINGQUANTITY := v_startQuan;
+        v_promo.CONDITION := random_promo_condition(v_promoTypeIndex, v_for_food, v_startQuan, v_percentage);
+        return v_promo;
+    END;
+
 
     FUNCTION random_transaction(p_customer_id IN PLS_INTEGER, p_customer_birth_date IN DATE)
     RETURN T_TRANSACTION_REC IS
@@ -468,16 +602,6 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_product.PRODUCTIONPRICE := 4;
         v_product.QUANTITY := 1;
         return v_product;
-    END;
-
-    FUNCTION random_promo
-        RETURN T_PROMO_REC IS
-        v_promo T_PROMO_REC;
-    BEGIN
-        v_promo.CONDITION := 'Lorem Ipsum';
-        v_promo.PERCENTAGE := random_integer(1, 15) * 5;
-        v_promo.STARTINGQUANTITY := random_integer(2, 6);
-        return v_promo;
     END;
 
     FUNCTION random_offer_with(p_shop_id IN PLS_INTEGER, p_product_id IN PLS_INTEGER, p_start_date IN DATE, p_end_date IN DATE, p_promo_id_list T_INT_LIST)
@@ -1090,39 +1214,22 @@ end;
 
 BEGIN
     PKG_SAMEN_DELHAIZE.INIT_TABLE_COUNTS();
-    PKG_SAMEN_DELHAIZE.ADD_S1_ALL(3000, 3000, 3000, 5000);
+    PKG_SAMEN_DELHAIZE.ADD_S1_ALL(3000, 3000, 3000, 500000);
     --PKG_SAMEN_DELHAIZE.ADD_S2_ALL(30,30,600);
-    PKG_SAMEN_DELHAIZE.BEWIJS_S2_M5(30, 30, 60);
+    PKG_SAMEN_DELHAIZE.BEWIJS_S2_M5(30, 30, 600);
 end;
 
 COMMIT;
 
-SELECT 'S1-A  : Delhaize_shops' AS table_name, (SELECT COUNT(*) FROM DELHAIZESHOPS) AS table_count
-FROM DUAL
-UNION
-SELECT 'S1-B  : Products', (SELECT COUNT(*) FROM PRODUCTS)
-FROM DUAL
-UNION
-SELECT 'S1-C  : Promos', (SELECT COUNT(*) FROM PROMOS)
-FROM DUAL
-UNION
-SELECT 'S1-D  : Offers', (SELECT COUNT(*) FROM OFFERS)
-FROM DUAL
-UNION
-SELECT 'S2-W  : Discounts', (SELECT COUNT(*) FROM DISCOUNTS)
-FROM DUAL
-UNION
-SELECT 'S2-X  : Customers', (SELECT COUNT(*) FROM CUSTOMERS)
-FROM DUAL
-UNION
-SELECT 'S2-Y  : Transactions', (SELECT COUNT(*) FROM TRANSACTIONS)
-FROM DUAL
-UNION
-SELECT 'S2-Z  : Items', (SELECT COUNT(*) FROM ITEMS)
-FROM DUAL
-UNION
-SELECT 'S1_   : Locations', (SELECT COUNT(*) FROM LOCATIONS)
-FROM DUAL;
+SELECT 'S1-A  : Delhaize_shops' AS table_name, (SELECT COUNT(*) FROM DELHAIZESHOPS) AS table_count FROM DUAL UNION
+SELECT 'S1-B  : Products', (SELECT COUNT(*) FROM PRODUCTS) FROM DUAL UNION
+SELECT 'S1-C  : Promos', (SELECT COUNT(*) FROM PROMOS) FROM DUAL UNION
+SELECT 'S1-D  : Offers', (SELECT COUNT(*) FROM OFFERS) FROM DUAL UNION
+SELECT 'S2-W  : Discounts', (SELECT COUNT(*) FROM DISCOUNTS) FROM DUAL UNION
+SELECT 'S2-X  : Customers', (SELECT COUNT(*) FROM CUSTOMERS) FROM DUAL UNION
+SELECT 'S2-Y  : Transactions', (SELECT COUNT(*) FROM TRANSACTIONS) FROM DUAL UNION
+SELECT 'S2-Z  : Items', (SELECT COUNT(*) FROM ITEMS) FROM DUAL UNION
+SELECT 'S1_   : Locations', (SELECT COUNT(*) FROM LOCATIONS) FROM DUAL;
 
 SELECT 'S1 : Offers' AS table_name  ,(SELECT BYTES/1024/1024 FROM DBA_SEGMENTS WHERE SEGMENT_NAME = 'OFFERS')   AS MB FROM DUAL UNION
 SELECT 'S2 : Items'                 ,(SELECT BYTES/1024/1024 FROM DBA_SEGMENTS WHERE SEGMENT_NAME = 'ITEMS')    AS MB FROM DUAL;
