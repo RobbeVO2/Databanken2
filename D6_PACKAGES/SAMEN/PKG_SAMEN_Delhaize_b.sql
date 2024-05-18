@@ -624,7 +624,9 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_offer.PRODUCTID := p_product_id;
         v_offer.SHOPID := p_shop_id;
         v_offer.STARTDATE := v_date;
-        v_offer.PROMOID := random_int_from_list(p_promo_id_list);
+        if (random_bool(40)) THEN
+            v_offer.PROMOID := random_int_from_list(p_promo_id_list);
+        end if;
         v_offer.QUANTITY := 1 + MOD(v_random, 12);
         v_offer.ENDDATE := p_end_date;
         v_offer.PRICE := random_double(1, 10);
@@ -1337,8 +1339,8 @@ end;
 
 BEGIN
     PKG_SAMEN_DELHAIZE.INIT_TABLE_COUNTS();
-    --PKG_SAMEN_DELHAIZE.ADD_S1_ALL(3000, 3000, 3000, 500000);
-    PKG_SAMEN_DELHAIZE.BEWIJS_S1_M5(3000, 3000, 3000, 40000);
+    PKG_SAMEN_DELHAIZE.ADD_S1_ALL(30000, 30000, 30000, 400000);
+    --PKG_SAMEN_DELHAIZE.BEWIJS_S1_M5(3000, 3000, 3000, 40000);
     --PKG_SAMEN_DELHAIZE.ADD_S2_ALL(30,30,600);
     PKG_SAMEN_DELHAIZE.BEWIJS_S2_M5(30, 30, 60);
 end;
