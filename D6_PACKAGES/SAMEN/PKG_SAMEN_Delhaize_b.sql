@@ -958,6 +958,28 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         add_shop_batch_with_locations(v_amount_left, v_shop_buffer, v_location_buffer, v_location_data_buffer);
     END;
 
+    FUNCTION add_stores_single(p_amount IN PLS_INTEGER) RETURN T_INT_LIST
+        IS
+        v_store T_SHOP_REC;
+        v_shop_ids T_INT_LIST := T_INT_LIST();
+        v_location_basic_info T_LOCATION_BASIC_INFO := add_single_location();
+    BEGIN
+
+        v_shop_ids.extend(p_amount);
+        FOR i IN 1..p_amount LOOP
+                v_store := random_shop(v_location_basic_info);
+                INSERT INTO DELHAIZESHOPS (LOCATIONID, NAME, PHONENUMBER, FACEBOOK)
+                         VALUES (
+                         v_store.LOCATIONID,
+                         v_store.NAME,
+                         v_store.PHONENUMBER,
+                         v_store.FACEBOOK
+                       )
+                RETURNING SHOPID INTO v_shop_ids(i);
+            END LOOP;
+        RETURN v_shop_ids;
+    END;
+
     PROCEDURE add_products(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 0)
         IS
         v_product_buffer        T_PRODUCT_LIST := T_PRODUCT_LIST();
@@ -983,6 +1005,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_product T_PRODUCT_REC;
         v_product_ids T_INT_LIST := T_INT_LIST();
     BEGIN
+        v_product_ids.extend(p_amount);
+
         FOR i IN 1..p_amount LOOP
                 v_product := random_product();
                 INSERT INTO PRODUCTS(PRODUCTIONPRICE, NAME, QUANTITY, DESCRIPTION, MANUFACTURER, NUTRISCORE,
@@ -1024,6 +1048,8 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         v_promo T_PROMO_REC;
         v_promo_ids T_INT_LIST := T_INT_LIST();
     BEGIN
+        v_promo_ids.extend(p_amount);
+
         FOR i IN 1..p_amount LOOP
                 v_promo := random_promo();
                 INSERT INTO PROMOS (CONDITION, PERCENTAGE, STARTINGQUANTITY)
@@ -1085,6 +1111,31 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         log_timestamp_table('Inserting Offers', 'OFFERS');
     END;
 
+    PROCEDURE add_offers_single(p_amount IN PLS_INTEGER, p_shop_ids IN T_INT_LIST, p_product_ids IN T_INT_LIST,
+                         p_promo_ids IN T_INT_LIST)
+        IS
+        v_current_shop_id       PLS_INTEGER;
+        v_current_product_id    PLS_INTEGER;
+        v_date                  DATE;
+        v_end_date              DATE;
+        v_offer                 T_OFFER_REC;
+    BEGIN
+        FOR i IN 1..p_amount LOOP
+                v_current_shop_id := random_int_from_list(p_shop_ids);
+                v_current_product_id := random_int_from_list(p_product_ids);
+                v_date := random_date_between_years(2000, 2020);
+                v_end_date := random_date_after(v_date, 14, 28);
+
+                v_offer := random_offer_with(v_current_shop_id, v_current_product_id, v_date, v_end_date, p_promo_ids);
+
+                INSERT INTO OFFERS(SHOPID, PRODUCTID, STARTDATE, PROMOID, QUANTITY, PRICE, ENDDATE, SPECIAL_CONDITION)
+                VALUES (v_offer.SHOPID, v_offer.PRODUCTID, v_offer.STARTDATE, v_offer.PROMOID,
+                        v_offer.QUANTITY, v_offer.PRICE, v_offer.ENDDATE, v_offer.SPECIAL_CONDITION);
+            END LOOP;
+
+        log_timestamp_table('Inserting Offers', 'OFFERS');
+    END;
+
     PROCEDURE ADD_S1_ALL(
         p_amount_stores IN PLS_INTEGER,
         p_amount_products IN PLS_INTEGER,
@@ -1113,6 +1164,33 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         log_timestamp('Collected IDs for Offers');
 
         add_offers(p_amount_offers, v_shop_ids, v_product_ids, v_promo_ids);
+    END;
+
+    PROCEDURE BEWIJS_S1_M5(
+        p_amount_stores IN PLS_INTEGER,
+        p_amount_products IN PLS_INTEGER,
+        p_amount_promos IN PLS_INTEGER,
+        p_amount_offers IN PLS_INTEGER
+    ) IS
+        v_shop_ids T_INT_LIST := T_INT_LIST();
+        v_promo_ids T_INT_LIST := T_INT_LIST();
+        v_product_ids T_INT_LIST := T_INT_LIST();
+    BEGIN
+        DBMS_OUTPUT.PUT_LINE(RPAD('=', 95, '='));
+        log_timestamp('Start S1 (no bulk)');
+
+        v_product_ids := add_products_single(p_amount_stores);
+        log_timestamp_table('Adding Products', 'PRODUCTS');
+
+        v_shop_ids := add_stores_single(p_amount_products);
+        log_timestamp_table('Adding Stores', 'DELHAIZESHOPS');
+
+        v_promo_ids := add_promos_single(p_amount_promos);
+        log_timestamp_table('Adding Promos', 'PROMOS');
+
+        log_timestamp('Collected IDs for Offers');
+
+        add_offers_single(p_amount_offers, v_shop_ids, v_product_ids, v_promo_ids);
     END;
 
 
@@ -1255,11 +1333,14 @@ begin
     EXECUTE IMMEDIATE 'ALTER PACKAGE PKG_SAMEN_DELHAIZE COMPILE BODY';
 end;
 
+
+
 BEGIN
     PKG_SAMEN_DELHAIZE.INIT_TABLE_COUNTS();
-    PKG_SAMEN_DELHAIZE.ADD_S1_ALL(3000, 3000, 3000, 500000);
+    --PKG_SAMEN_DELHAIZE.ADD_S1_ALL(3000, 3000, 3000, 500000);
+    PKG_SAMEN_DELHAIZE.BEWIJS_S1_M5(3000, 3000, 3000, 40000);
     --PKG_SAMEN_DELHAIZE.ADD_S2_ALL(30,30,600);
-    PKG_SAMEN_DELHAIZE.BEWIJS_S2_M5(30, 30, 600);
+    PKG_SAMEN_DELHAIZE.BEWIJS_S2_M5(30, 30, 60);
 end;
 
 COMMIT;

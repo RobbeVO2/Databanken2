@@ -161,5 +161,5 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
     PROCEDURE ADD_S1_ALL(p_amount_stores IN PLS_INTEGER, p_amount_products IN PLS_INTEGER, p_amount_promos IN PLS_INTEGER, p_amount_offers IN PLS_INTEGER);
     PROCEDURE ADD_S2_ALL(p_customers IN PLS_INTEGER, p_transactions_per_customer IN PLS_INTEGER, p_items_per_transaction IN PLS_INTEGER);
     PROCEDURE bewijs_s2_m5(p_customers IN PLS_INTEGER, p_transactions_per_customer IN PLS_INTEGER, p_items_per_transaction IN PLS_INTEGER);
-
+    PROCEDURE BEWIJS_S1_M5(p_amount_stores IN PLS_INTEGER, p_amount_products IN PLS_INTEGER, p_amount_promos IN PLS_INTEGER, p_amount_offers IN PLS_INTEGER);
 END;
