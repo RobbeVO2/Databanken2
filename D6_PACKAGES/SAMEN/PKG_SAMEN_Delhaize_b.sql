@@ -923,6 +923,27 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         add_product_batch(v_amount_left, v_product_buffer);
     END;
 
+    FUNCTION add_products_single(p_amount IN PLS_INTEGER) RETURN T_INT_LIST
+        IS
+        v_product T_PRODUCT_REC;
+        v_product_ids T_INT_LIST := T_INT_LIST();
+    BEGIN
+        FOR i IN 1..p_amount LOOP
+                v_product := random_product();
+                INSERT INTO PRODUCTS(PRODUCTIONPRICE, NAME, QUANTITY, DESCRIPTION, MANUFACTURER, NUTRISCORE,
+                                     MEASUREMENTUNIT)
+                VALUES (v_product.PRODUCTIONPRICE,
+                        v_product.NAME,
+                        v_product.QUANTITY,
+                        v_product.DESCRIPTION,
+                        v_product.MANUFACTURER,
+                        v_product.NUTRISCORE,
+                        v_product.MEASUREMENTUNIT)
+                RETURNING PRODUCTID INTO v_product_ids(i);
+            END LOOP;
+        RETURN v_product_ids;
+    END;
+
     PROCEDURE add_promos(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 0)
         IS
         v_promo_buffer          T_PROMO_LIST := T_PROMO_LIST();
@@ -944,6 +965,20 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         add_promo_batch(v_amount_left, v_promo_buffer);
     END;
 
+    FUNCTION add_promos_single(p_amount IN PLS_INTEGER) RETURN T_INT_LIST
+        IS
+        v_promo T_PROMO_REC;
+        v_promo_ids T_INT_LIST := T_INT_LIST();
+    BEGIN
+        FOR i IN 1..p_amount LOOP
+                v_promo := random_promo();
+                INSERT INTO PROMOS (CONDITION, PERCENTAGE, STARTINGQUANTITY)
+                VALUES (v_promo.CONDITION, v_promo.PERCENTAGE, v_promo.STARTINGQUANTITY)
+                RETURNING PROMOID INTO v_promo_ids(i);
+            END LOOP;
+
+        RETURN v_promo_ids;
+    END;
 
     PROCEDURE add_offers(p_amount IN PLS_INTEGER, p_shop_ids IN T_INT_LIST, p_product_ids IN T_INT_LIST,
                          p_promo_ids IN T_INT_LIST, p_batch_size IN PLS_INTEGER DEFAULT 0)
