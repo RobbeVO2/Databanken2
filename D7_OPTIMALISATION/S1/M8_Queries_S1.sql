@@ -1,7 +1,8 @@
 SELECT d.name, ROUND(AVG(o.PRICE), 2) avg_price, ROUND(STDDEV(o.PRICE), 2) std_price
 FROM OFFERS o
          JOIN DELHAIZESHOPS D on o.SHOPID = D.SHOPID
-WHERE STARTDATE <= TO_DATE('01-JAN-2001', 'DD-MON-YYYY') AND ENDDATE >= TO_DATE('01-JAN-2001', 'DD-MON-YYYY')
+WHERE STARTDATE <= TO_DATE('01-JAN-2001', 'DD-MON-YYYY')
+AND ENDDATE >= TO_DATE('01-JAN-2001', 'DD-MON-YYYY')
 GROUP BY d.NAME;
 
 BEGIN
@@ -25,6 +26,14 @@ BEGIN
             TABNAME => 'ITEMS'
         );
 END;
+
+SELECT owner, table_name, num_rows,
+       avg_row_len, sample_size,
+       last_analyzed, global_stats,
+       user_stats, scope
+FROM all_tab_statistics
+WHERE owner = 'PROJECT'
+  AND table_name = 'OFFERS';
 
 select segment_name,
        segment_type,
@@ -115,15 +124,14 @@ end;
 
 COMMIT;
 
-/*idk why this is null, maybe something is wrong with the
-  connection cuz the table is empty too in my wallet and I committed*/
-/*close to 25.000 rows (1/20th of all) with some towards the edges having less*/
+/*idk why this is null*/
+/*close to 25.000 rows (1/20th of all since there are 23 partitions)
+  with some towards the edges having less*/
 SELECT
     partition_name,
     num_rows
 FROM
     user_tab_partitions
 WHERE table_name = 'YEARLY_RANGE_OFFERS_PART';
-
 
 
