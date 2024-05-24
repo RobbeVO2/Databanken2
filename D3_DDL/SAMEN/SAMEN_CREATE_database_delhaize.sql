@@ -136,5 +136,3 @@ ALTER TABLE Offers          ADD CONSTRAINT PROMO_OFFERS_FK              FOREIGN 
 ALTER TABLE Offers          ADD CONSTRAINT PRODUCTS_OFFERS_FK           FOREIGN KEY (productId)                     REFERENCES Products (productId)                     ON DELETE CASCADE;
 
 ALTER TABLE Transactions    ADD CONSTRAINT CUSTOMERS_TRANSACTIONS_FK    FOREIGN KEY (customerId)                    REFERENCES Customers (customerId)                   ON DELETE CASCADE;
-
-
