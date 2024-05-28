@@ -118,6 +118,7 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
 
     -- Logging
     PROCEDURE init_table_counts;
+    PROCEDURE log_timestamp(p_text IN VARCHAR2, p_amount PLS_INTEGER DEFAULT 0);
 
     -- Random values
     FUNCTION random_integer( p_min IN PLS_INTEGER, p_max IN PLS_INTEGER) RETURN PLS_INTEGER;
@@ -155,11 +156,7 @@ CREATE OR REPLACE PACKAGE PKG_SAMEN_DELHAIZE AS
     PROCEDURE add_discounts(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 0);
     PROCEDURE add_stores(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER DEFAULT 0);
 
-    --PROCEDURE add_locations(p_amount IN PLS_INTEGER, p_batch_size IN PLS_INTEGER); -- Optioneel: niet apart gebruiken
-
     -- Bewijzen
-    PROCEDURE ADD_S1_ALL(p_amount_stores IN PLS_INTEGER, p_amount_products IN PLS_INTEGER, p_amount_promos IN PLS_INTEGER, p_amount_offers IN PLS_INTEGER);
-    PROCEDURE ADD_S2_ALL(p_customers IN PLS_INTEGER, p_transactions_per_customer IN PLS_INTEGER, p_items_per_transaction IN PLS_INTEGER);
-    PROCEDURE bewijs_s2_m5(p_customers IN PLS_INTEGER, p_transactions_per_customer IN PLS_INTEGER, p_items_per_transaction IN PLS_INTEGER);
-    PROCEDURE BEWIJS_S1_M5(p_amount_stores IN PLS_INTEGER, p_amount_products IN PLS_INTEGER, p_amount_promos IN PLS_INTEGER, p_amount_offers IN PLS_INTEGER);
+    PROCEDURE ADD_S1(p_amount_stores IN PLS_INTEGER, p_amount_products IN PLS_INTEGER, p_amount_promos IN PLS_INTEGER, p_amount_offers IN PLS_INTEGER, p_bulk IN BOOLEAN DEFAULT TRUE);
+    PROCEDURE ADD_S2(p_customers IN PLS_INTEGER, p_transactions_per_customer IN PLS_INTEGER, p_items_per_transaction IN PLS_INTEGER, p_bulk IN BOOLEAN DEFAULT TRUE);
 END;
