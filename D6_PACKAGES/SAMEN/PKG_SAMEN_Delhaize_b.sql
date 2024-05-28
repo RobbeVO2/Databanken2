@@ -752,7 +752,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         VALUES(v_item.transactionid, v_item.productid, v_item.shopid, v_item.startdate, v_item.discountid, v_item.expirationdate, v_item.warrantyinfo);
     END;
 
-    PROCEDURE ADD_S2_NO_BULK(p_customers IN PLS_INTEGER, p_transactions_per_customer IN PLS_INTEGER, p_items_per_transaction IN PLS_INTEGER)
+    PROCEDURE bewijs_s2_m5(p_customers IN PLS_INTEGER, p_transactions_per_customer IN PLS_INTEGER, p_items_per_transaction IN PLS_INTEGER)
     IS
         v_discounts T_INT_LIST;
         v_customer t_customer_data;
@@ -791,7 +791,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
             v_product_PAB(i) := random_product();
         END LOOP;
 
-        FORALL i IN 1..p_amount SAVE EXCEPTIONS
+        FORALL i IN 1..p_amount
             INSERT INTO PRODUCTS(PRODUCTIONPRICE, NAME, QUANTITY, DESCRIPTION, MANUFACTURER, NUTRISCORE, MEASUREMENTUNIT)
             VALUES(
                       v_product_PAB(i).PRODUCTIONPRICE,
@@ -807,7 +807,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         IS
     BEGIN
         FOR i IN 1..p_amount LOOP  PAB(i) := random_promo(); END LOOP;
-        FORALL i IN 1..p_amount SAVE EXCEPTIONS
+        FORALL i IN 1..p_amount
             INSERT INTO PROMOS(CONDITION, PERCENTAGE, STARTINGQUANTITY)
             VALUES (PAB(i).CONDITION, PAB(i).PERCENTAGE, PAB(i).STARTINGQUANTITY);
     END;
@@ -820,7 +820,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         END LOOP;
         log_timestamp('Generating offers');
 
-        FORALL i IN 1..p_amount SAVE EXCEPTIONS
+        FORALL i IN 1..p_amount
             INSERT INTO OFFERS(SHOPID, PRODUCTID, STARTDATE, PROMOID, QUANTITY, PRICE, ENDDATE)
             VALUES (PAB(i).SHOPID, PAB(i).PRODUCTID, PAB(i).STARTDATE, PAB(i).PROMOID, PAB(i).QUANTITY, PAB(i).PRICE, PAB(i).ENDDATE);
         log_timestamp_table('Inserting Offers', 'OFFERS');
@@ -833,7 +833,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
             v_discount_pre_allocated_buffer(i) := random_discount();
         END LOOP;
 
-        FORALL i IN 1..p_amount SAVE EXCEPTIONS
+        FORALL i IN 1..p_amount
             INSERT INTO DISCOUNTS(DISCOUNTPERCENTAGE, DISCOUNTSTARTSFROMQUANTITY, DISCOUNTISREPEATABLE)
             VALUES (v_discount_pre_allocated_buffer(i).DISCOUNTPERCENTAGE, v_discount_pre_allocated_buffer(i).DISCOUNTSTARTSFROMQUANTITY, v_discount_pre_allocated_buffer(i).DISCOUNTISREPEATABLE)
         ;
@@ -852,7 +852,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
             END LOOP;
         log_timestamp('Generating locations');
 
-        FORALL i IN 1..p_amount SAVE EXCEPTIONS
+        FORALL i IN 1..p_amount
             INSERT INTO LOCATIONS(STREET, HOUSENO, CITY, COUNTRY, BOXNR)
             VALUES (
                        p_location_pre_allocated_buffer(i).STREET,
@@ -878,7 +878,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         FOR i IN 1..p_amount LOOP
                 p_shop_pre_allocated_buffer(i) := random_shop(p_location_data_buffer(i));
             end loop;
-        FORALL i IN 1..p_amount SAVE EXCEPTIONS
+        FORALL i IN 1..p_amount
             INSERT INTO DELHAIZESHOPS (LOCATIONID, NAME, PHONENUMBER, FACEBOOK)
             VALUES (
                        p_shop_pre_allocated_buffer(i).LOCATIONID,
@@ -1107,11 +1107,10 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
             END LOOP;
         log_timestamp('Generating offers');
 
-        FORALL i IN 1..p_amount SAVE EXCEPTIONS
+        FORALL i IN 1..p_amount
             INSERT INTO OFFERS(SHOPID, PRODUCTID, STARTDATE, PROMOID, QUANTITY, PRICE, ENDDATE, SPECIAL_CONDITION)
             VALUES (PAB(i).SHOPID, PAB(i).PRODUCTID, PAB(i).STARTDATE, PAB(i).PROMOID, PAB(i).QUANTITY, PAB(i).PRICE, PAB(i).ENDDATE, PAB(i).SPECIAL_CONDITION);
         log_timestamp_table('Inserting Offers', 'OFFERS');
-        EXCEPTION WHEN OTHERS THEN NULL;
     END;
 
     PROCEDURE add_offers_single(p_amount IN PLS_INTEGER, p_shop_ids IN T_INT_LIST, p_product_ids IN T_INT_LIST,
@@ -1139,7 +1138,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         log_timestamp_table('Inserting Offers', 'OFFERS');
     END;
 
-    PROCEDURE ADD_S1_BULK(
+    PROCEDURE ADD_S1_ALL(
         p_amount_stores IN PLS_INTEGER,
         p_amount_products IN PLS_INTEGER,
         p_amount_promos IN PLS_INTEGER,
@@ -1169,7 +1168,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         add_offers(p_amount_offers, v_shop_ids, v_product_ids, v_promo_ids);
     END;
 
-    PROCEDURE ADD_S1_NO_BULK(
+    PROCEDURE BEWIJS_S1_M5(
         p_amount_stores IN PLS_INTEGER,
         p_amount_products IN PLS_INTEGER,
         p_amount_promos IN PLS_INTEGER,
@@ -1229,7 +1228,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
             end loop;
         log_timestamp('Customers generated');
 
-        FORALL i IN 1..p_amount SAVE EXCEPTIONS
+        FORALL i IN 1..p_amount
             INSERT INTO CUSTOMERS(EMAIL, CUSTOMERPOINTS, PASSWORD, TITLE, FIRSTNAME, LASTNAME, PHONENUMBER, BIRTHDATE,
                                   TELVALIDATED, EMAILVALIDATED, LOCATIONID)
             VALUES (v_customer_buffer(i).EMAIL,
@@ -1262,7 +1261,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
             end loop;
         log_timestamp('Transactions Generated');
 
-        FORALL i IN 1..(p_customers*p_transactions_per_customer) SAVE EXCEPTIONS
+        FORALL i IN 1..(p_customers*p_transactions_per_customer)
             INSERT INTO TRANSACTIONS(customerid, transactiondate) VALUES (v_transaction_buffer(i).CUSTOMERID, v_transaction_buffer(i).TRANSACTIONDATE)
             RETURNING TRANSACTIONID BULK COLLECT INTO p_transaction_ids;
         log_timestamp_table('Transactions Inserted', 'TRANSACTIONS');
@@ -1290,15 +1289,14 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         log_timestamp('Items Generated');
 
 
-        FORALL i IN 1..(p_amount_of_transactions * p_items_per_transaction) SAVE EXCEPTIONS
+        FORALL i IN 1..(p_amount_of_transactions * p_items_per_transaction)
             INSERT INTO ITEMS(TRANSACTIONID, PRODUCTID, SHOPID, STARTDATE, DISCOUNTID, EXPIRATIONDATE, WARRANTYINFO)
             VALUES (PAB(i).TRANSACTIONID, PAB(i).PRODUCTID, PAB(i).SHOPID, PAB(i).STARTDATE, PAB(i).DISCOUNTID,
-                    PAB(i).EXPIRATIONDATE, PAB(i).WARRANTYINFO)
-            ;
+                    PAB(i).EXPIRATIONDATE, PAB(i).WARRANTYINFO);
         log_timestamp_table('Items Inserted', 'ITEMS');
     END;
 
-    PROCEDURE ADD_S2_BULK(
+    PROCEDURE ADD_S2_ALL(
         p_customers IN PLS_INTEGER,
         p_transactions_per_customer IN PLS_INTEGER,
         p_items_per_transaction IN PLS_INTEGER
@@ -1322,44 +1320,42 @@ CREATE OR REPLACE PACKAGE BODY PKG_SAMEN_DELHAIZE AS
         add_items_for_transactions(p_items_per_transaction, p_customers * p_transactions_per_customer, v_transaction_id_list);
     END;
 
-    PROCEDURE ADD_S2(
-        p_customers IN PLS_INTEGER,
-        p_transactions_per_customer IN PLS_INTEGER,
-        p_items_per_transaction IN PLS_INTEGER,
-        p_bulk IN BOOLEAN DEFAULT TRUE
-    ) IS
-    BEGIN
-        IF p_bulk THEN
-            ADD_S2_BULK(p_customers, p_transactions_per_customer, p_items_per_transaction);
-        ELSE
-            ADD_S2_NO_BULK(p_customers, p_transactions_per_customer, p_items_per_transaction);
-        end if;
-    END;
-
-    PROCEDURE ADD_S1(
-        p_amount_stores IN PLS_INTEGER,
-        p_amount_products IN PLS_INTEGER,
-        p_amount_promos IN PLS_INTEGER,
-        p_amount_offers IN PLS_INTEGER,
-        p_bulk IN BOOLEAN DEFAULT TRUE
-    ) IS
-    BEGIN
-        IF p_bulk THEN
-            ADD_S1_BULK(p_amount_stores, p_amount_products, p_amount_promos, p_amount_offers);
-        ELSE
-            ADD_S1_NO_BULK(p_amount_stores, p_amount_products, p_amount_promos, p_amount_offers);
-        end if;
-    END;
-
 END;
 
-CREATE MATERIALIZED VIEW S2_M8 AS
-SELECT C.EMAIL AS EMAIL,TO_DATE(ROUND(AVG(TO_NUMBER(TO_CHAR(I.EXPIRATIONDATE, 'J')))), 'J') AS AVG_EXPIRATIONDATE FROM ITEMS I
-JOIN TRANSACTIONS T ON I.TRANSACTIONID = T.TRANSACTIONID
-JOIN CUSTOMERS C ON T.CUSTOMERID = C.CUSTOMERID
-GROUP BY C.EMAIL;
 
-DROP MATERIALIZED VIEW S2_M8;
 
-SELECT * FROM S2_M8
-ORDER BY AVG_EXPIRATIONDATE;
+BEGIN
+    PKG_S2_DELHAIZE.EMPTY_TABLES();
+    PKG_S1_DELHAIZE.EMPTY_TABLES_S1();
+end;
+
+begin
+    EXECUTE IMMEDIATE 'ALTER PACKAGE PKG_S2_DELHAIZE COMPILE BODY';
+    EXECUTE IMMEDIATE 'ALTER PACKAGE PKG_S1_DELHAIZE COMPILE BODY';
+    EXECUTE IMMEDIATE 'ALTER PACKAGE PKG_SAMEN_DELHAIZE COMPILE BODY';
+end;
+
+
+
+BEGIN
+    PKG_SAMEN_DELHAIZE.INIT_TABLE_COUNTS();
+    PKG_SAMEN_DELHAIZE.ADD_S1_ALL(30000, 30000, 30000, 500000);
+    --PKG_SAMEN_DELHAIZE.BEWIJS_S1_M5(3000, 3000, 3000, 40000);
+    PKG_SAMEN_DELHAIZE.ADD_S2_ALL(30,30,600);
+    --PKG_SAMEN_DELHAIZE.BEWIJS_S2_M5(30, 30, 60);
+end;
+
+COMMIT;
+
+SELECT 'S1-A  : Delhaize_shops' AS table_name, (SELECT COUNT(*) FROM DELHAIZESHOPS) AS table_count FROM DUAL UNION
+SELECT 'S1-B  : Products', (SELECT COUNT(*) FROM PRODUCTS) FROM DUAL UNION
+SELECT 'S1-C  : Promos', (SELECT COUNT(*) FROM PROMOS) FROM DUAL UNION
+SELECT 'S1-D  : Offers', (SELECT COUNT(*) FROM OFFERS) FROM DUAL UNION
+SELECT 'S2-W  : Discounts', (SELECT COUNT(*) FROM DISCOUNTS) FROM DUAL UNION
+SELECT 'S2-X  : Customers', (SELECT COUNT(*) FROM CUSTOMERS) FROM DUAL UNION
+SELECT 'S2-Y  : Transactions', (SELECT COUNT(*) FROM TRANSACTIONS) FROM DUAL UNION
+SELECT 'S2-Z  : Items', (SELECT COUNT(*) FROM ITEMS) FROM DUAL UNION
+SELECT 'S1_   : Locations', (SELECT COUNT(*) FROM LOCATIONS) FROM DUAL;
+
+SELECT 'S1 : Offers' AS table_name  ,(SELECT BYTES/1024/1024 FROM DBA_SEGMENTS WHERE SEGMENT_NAME = 'OFFERS')   AS MB FROM DUAL UNION
+SELECT 'S2 : Items'                 ,(SELECT BYTES/1024/1024 FROM DBA_SEGMENTS WHERE SEGMENT_NAME = 'ITEMS')    AS MB FROM DUAL;
